@@ -2,7 +2,7 @@
 
 A course-planning platform for UC Santa Barbara. Given a major and completed courses, it shows which courses you can take next, when they are likely to be offered, how they have been graded, and a quarter-by-quarter plan to graduation.
 
-**Live demo:** https://connorlabianco.github.io/unitree-v2/
+**Live demo:** https://clabianco.fyi
 
 ## Results
 
