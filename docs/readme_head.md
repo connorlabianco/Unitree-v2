@@ -2,7 +2,7 @@
 
 A course-planning platform for UC Santa Barbara. Given a major and completed courses, it shows which courses you can take next, when they are likely to be offered, how they have been graded, and a quarter-by-quarter plan to graduation.
 
-**Live demo:** https://clabianco.fyi
+**Live demo:** https://unitree.clabianco.fyi
 
 ## Results
 
@@ -32,5 +32,5 @@ flowchart LR
 |---|---|
 | Data pipeline | Python, pandas, Postgres, SQL views |
 | Models and statistics | scikit-learn gradient boosting, isotonic calibration, conformal intervals, bootstrap, empirical Bayes |
-| Service | FastAPI, vanilla JavaScript, static demo site |
-| Operations | Docker, GitHub Actions (lint, tests, demo deployment) |
+| Service | FastAPI, plus a web app in vanilla JavaScript that runs the planner in the browser |
+| Operations | Docker, GitHub Actions (lint and tests) |

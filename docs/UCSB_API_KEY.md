@@ -1,6 +1,6 @@
 # UCSB API key (optional)
 
-The demo site and the tests need no key. A key is only used when you rebuild the data, to add class schedules from the UCSB Academic Curriculums API. Without one, the pipeline uses grade records only.
+The web app and the tests need no key. A key is only used when you rebuild the data, to add class schedules from the UCSB Academic Curriculums API. Without one, the pipeline uses grade records only.
 
 1. Log in at <https://developer.ucsb.edu>, open **Apps** and choose **Add app**.
 2. Under **Academics**, tick **Academic Curriculums**, then save.

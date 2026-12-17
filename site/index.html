@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="UniTree v2: a read-only demo of a UCSB course planner with prerequisite trees, rule-checked quarter-by-quarter plans, course-level grade statistics and a measured evaluation.">
-<title>UniTree v2: UCSB course planner (static demo)</title>
+<meta name="description" content="UniTree plans your UCSB degree: pick a major, add the courses you have completed, and get what you can take next and a quarter-by-quarter plan.">
+<title>UniTree v2: UCSB course planner</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,25 +16,27 @@
     <a class="brand" href="#/planner" aria-label="UniTree home"><span class="uni">Uni</span><span class="tree">Tree</span> <span class="ver">v2</span></a>
     <nav aria-label="Main">
       <a href="#/planner" data-nav="planner">Planner</a>
+      <a href="#/next" data-nav="next">Next courses</a>
       <a href="#/courses" data-nav="courses">Course explorer</a>
       <a href="#/results" data-nav="results">Results</a>
     </nav>
   </div>
 </header>
 <div class="wrap lead">
-  <p class="tag">A read-only demo of a UCSB course planner: rule-checked quarter-by-quarter plans, prerequisite trees, course-level grade statistics, and every measured number behind them.</p>
+  <p class="tag">Pick your UCSB major, add the courses you have completed, and see what you can take next and a quarter-by-quarter plan to finish.</p>
   <p class="banner" id="meta" aria-live="polite">Loading...</p>
 </div>
 <main id="main" class="wrap" tabindex="-1"><p class="muted">Loading...</p></main>
-<noscript><p class="wrap">This demo needs JavaScript. Everything is precomputed JSON served as static files; there is no server.</p></noscript>
+<noscript><p class="wrap">UniTree needs JavaScript, because your plan is calculated in the browser.</p></noscript>
 <footer class="foot">
   <div class="wrap">
-    <p><strong>Not affiliated with UCSB. Not advice: verify with the official catalog and your advisor.</strong> Non-course prerequisite conditions (standing, consent, major restrictions) are not checked, and offerings beyond the published schedule are predictions.</p>
+    <p><strong>Not affiliated with UCSB. Not advice: verify with the official catalog and your advisor.</strong> Class standing, consent and major restrictions are not checked, and course offerings are predictions.</p>
     <p>Built on <a href="https://github.com/connorlabianco/UniTree">UniTree</a> by its original team (this is a rebuilt v2). <a href="https://github.com/connorlabianco/unitree-v2">Source code</a>.
        Data sources: the UCSB catalog and the UCSB Academic Curriculums API, and grade records published by the Daily Nexus.</p>
     <p class="muted" id="gen"></p>
   </div>
 </footer>
+<script src="engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

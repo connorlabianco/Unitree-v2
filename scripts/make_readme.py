@@ -184,12 +184,14 @@ def gpa() -> str:
 
 def planner() -> str:
     p = j("planner")
-    c, pa, gm = p["complete"], p["partial"], p["gpa_mode"]
+    c, pa, gm, bp = p["complete"], p["partial"], p["gpa_mode"], j("browser_planner")
     return (f"Critical-path scheduling over prerequisite trees, unit caps and predicted offerings. Every plan (no completed courses, {p['max_units_per_quarter']} units per quarter, {qlabel(p['start_quarter'])} start) is re-checked for prerequisite order, unit caps and requirement coverage.\n\n"
             + table(["Majors", "Count", "Valid plans", "% valid"], [
                 ["Fully parsed requirements", str(c["majors"]), str(c["valid"]), f"{c['valid_pct']:.1f}%"],
                 ["Partially parsed (parsed part only)", str(pa["majors"]), str(pa["valid"]), f"{pa['valid_pct']:.1f}%"]])
-            + f"\nAn optional GPA mode picks the option with the highest forecast GPA. {gm['valid_in_gpa_mode']} of {gm['majors_compared']} fully parsed majors keep a valid plan; where they differ, forecast plan GPA rises by {gm['mean_expected_gpa_gain_where_different']:.3f} at {gm['mean_extra_units_where_different']:+.1f} units on average.\n")
+            + f"\nAn optional GPA mode picks the option with the highest forecast GPA. {gm['valid_in_gpa_mode']} of {gm['majors_compared']} fully parsed majors keep a valid plan; where they differ, forecast plan GPA rises by {gm['mean_expected_gpa_gain_where_different']:.3f} at {gm['mean_extra_units_where_different']:+.1f} units on average.\n\n"
+            f"The live web app runs the same planner in JavaScript. It gave identical plans to the Python planner in {n(bp['plans_identical'])} of {n(bp['plans_compared'])} test cases with random completed courses, start quarters, unit limits and goals (`scripts/check_browser_planner.py`). "
+            f"It uses offering predictions instead of the published schedule, and finds a complete plan for {bp['fresh_start_valid']} of {bp['majors']} majors from scratch.\n")
 
 
 def schedule_risk() -> str:

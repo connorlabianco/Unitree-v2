@@ -1,9 +1,10 @@
-"""Checks on the generated static demo site (site/). Regenerate with: python scripts/export_static.py"""
+"""Checks on the web app (site/). Regenerate with: python scripts/export_static.py"""
 from __future__ import annotations
 
 import json
-import os
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -32,7 +33,7 @@ def _keys(x):
 
 
 def test_index_and_assets_exist():
-    for n in ("index.html", "app.js", "style.css"):
+    for n in ("index.html", "app.js", "engine.js", "worker.js", "style.css"):
         assert (SITE / n).is_file()
     html = (SITE / "index.html").read_text()
     assert "https://" not in re.sub(r"https://github\.com/connorlabianco/(UniTree|unitree-v2)", "", html), "no external resources"
@@ -40,7 +41,7 @@ def test_index_and_assets_exist():
 
 
 def test_no_absolute_or_cdn_urls_in_code():
-    for n in ("app.js", "style.css"):
+    for n in ("app.js", "engine.js", "worker.js", "style.css"):
         t = (SITE / n).read_text()
         assert "http://" not in t and "https://" not in t
         assert not re.search(r"""fetch\(\s*['"`]/""", t)
@@ -67,34 +68,29 @@ def test_total_size_under_limit():
     assert sum(f.stat().st_size for f in _files()) < LIMIT
 
 
-def test_majors_and_plans_consistent():
-    majors = json.loads((DATA / "majors.json").read_text())
-    ok = [m for m in majors if m["plan_available"]]
-    assert ok and len(majors) > len(ok)
-    for m in majors:
-        if m["plan_available"]:
-            e = json.loads((DATA / "plans" / f"{m['major_id']}.json").read_text())
-            assert e["objectives"]["fewest"]["validation"]["valid"]
-            assert "gpa" not in e["objectives"] or e["objectives"]["gpa"]["validation"]["valid"]
-            r = e["risk"]
-            assert r["status"] and r["disclaimer"] and "graduat" in r["disclaimer"]
-            assert r["validated"] is False or r["status"] == "validated"
-            assert isinstance(r["in_validated_range"], bool)
-        else:
-            assert m["reason"]
+def test_planner_data():
+    p = json.loads((DATA / "planner.json").read_text())
+    usable = [m for m in p["majors"] if m["status"] != "failed"]
+    assert len(usable) > 100 and all(m["tree"] for m in usable)
+    assert all(m["reason"] for m in p["majors"] if m["status"] == "failed")
+    assert len(p["quarters"]) == 12 and len(p["courses"]) > 10000
+    assert all(0 <= x <= 1 for c in p["courses"].values() if len(c) > 3 and c[3] for x in c[3])
 
 
-def test_risk_percentage_rule_matches_api():
-    """The page must only show a percentage when in_validated_range; the JSON must carry the flag consistently."""
-    from_json = []
-    for f in (DATA / "plans").glob("*.json"):
-        r = json.loads(f.read_text())["risk"]
-        k = r["risk"]
-        if not k.get("infeasible_plan"):
-            window_end = "20293"
-            assert r["in_validated_range"] == (k["planned_last_quarter"] <= window_end)
-            from_json.append(r["in_validated_range"])
-    assert from_json
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js not installed")
+def test_browser_planner_matches_python():
+    """tests/planner_cases.json holds plans from the Python planner (scripts/check_browser_planner.py)."""
+    cases = json.loads((ROOT / "tests" / "planner_cases.json").read_text())
+    script = """
+const fs = require('fs'), E = require(process.argv[1] + '/engine.js');
+const d = E.load(JSON.parse(fs.readFileSync(process.argv[1] + '/data/planner.json')));
+console.log(JSON.stringify(JSON.parse(fs.readFileSync(0)).map((c) => {
+  const done = new Set(c.completed), p = new E.Planner(d).generate(c.major, done, {start: c.start, maxUnits: c.max_units, summer: c.summer, objective: c.objective});
+  return {quarters: p.quarters.map((q) => [q.quarter, q.courses.map((x) => x.id)]), valid: E.validate(d, p, done).valid};
+})));"""
+    r = subprocess.run(["node", "-e", script, str(SITE)], input=json.dumps(cases), capture_output=True, text=True, check=True)
+    for c, got in zip(cases, json.loads(r.stdout), strict=True):
+        assert got == {k: c["expected"][k] for k in ("quarters", "valid")}, (c["major"], c["completed"])
 
 
 def test_course_shards_cover_index_and_match_js_shard_rule():
@@ -123,27 +119,3 @@ def test_results_have_sources_and_no_hardcoded_numbers():
         src = (SITE / n).read_text()
         # numbers in code are limited to layout constants; no measured statistic can be embedded as a decimal literal
         assert not re.search(r"\b0\.\d{3,}\b", src), n
-
-
-def test_plans_revalidate_with_planner():
-    """Re-run the independent validator on the exported plans (needs the database)."""
-    sqlalchemy = pytest.importorskip("sqlalchemy")
-    if os.environ.get("CI"):
-        pytest.skip("CI rebuilds the database from the live catalog, which may differ from the snapshot the committed site was exported from")
-    sys.path.insert(0, str(ROOT))
-    from unitree import config as C
-    from unitree.planner.plan import load_data, validate_plan
-    try:
-        eng = sqlalchemy.create_engine(C.DATABASE_URL)
-        with eng.connect():
-            pass
-        d = load_data(eng)
-    except Exception as e:  # noqa: BLE001
-        pytest.skip(f"database not available: {type(e).__name__}")
-    n = 0
-    for f in (DATA / "plans").glob("*.json"):
-        e = json.loads(f.read_text())
-        for ob in e["objectives"].values():
-            assert validate_plan(d, ob["plan"], set())["valid"], f.name
-            n += 1
-    assert n >= 80

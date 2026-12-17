@@ -1,6 +1,6 @@
 ## Run it
 
-The demo needs no keys, database or build step:
+The web app needs no keys, database or build step:
 
 ```bash
 python -m http.server 8031 --directory site    # http://localhost:8031
@@ -35,8 +35,8 @@ Without Docker, use Python 3.11+ and a Postgres at `DATABASE_URL`: `pip install 
 | `scripts/` | Evaluations, experiments and document generators |
 | `reports/` | Measured results as JSON |
 | `data/` | Labelled prerequisite strings |
-| `frontend/`, `site/` | App frontend and static demo |
-| `docs/` | [Model card](docs/MODEL_CARD.md), [case study](docs/CASE_STUDY.md), [API key setup](docs/UCSB_API_KEY.md), [demo site](docs/SITE.md) |
+| `frontend/`, `site/` | Frontend for the API; the live web app |
+| `docs/` | [Model card](docs/MODEL_CARD.md), [case study](docs/CASE_STUDY.md), [API key setup](docs/UCSB_API_KEY.md), [web app](docs/SITE.md) |
 
 ## Limitations
 
@@ -44,6 +44,7 @@ Without Docker, use Python 3.11+ and a Postgres at `DATABASE_URL`: `pip install 
 - Prerequisite labels are LLM-written, not human-verified.
 - Some majors use free-text or open-ended requirements and are only partly parsed. The API reports which requirements were skipped.
 - Class standing, consent and major restrictions are shown but not checked. Courses with no history are assumed to run when a plan needs them, and the plan says so.
+- The live web app predicts offerings for every quarter and does not use UCSB's published schedule.
 - The plan checker shares helper functions with the planner and is not UCSB's degree audit.
 
 ## Data sources and terms

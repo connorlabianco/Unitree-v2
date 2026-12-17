@@ -1,0 +1,13 @@
+{
+ "plans_compared": 1862,
+ "plans_identical": 1862,
+ "majors": 133,
+ "eligible_lists_compared": 200,
+ "eligible_lists_identical": 200,
+ "risk_cases": 60,
+ "risk_samples": 300,
+ "risk_mean_difference": -0.0034444444444444505,
+ "risk_max_abs_difference": 0.10333333333333339,
+ "risk_max_abs_z": 3.00964632714423,
+ "fresh_start_valid": 90
+}

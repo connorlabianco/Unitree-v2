@@ -1,21 +1,16 @@
-"""Export the static, read-only demo site data into site/data/.
+"""Export the demo site's data into site/data/. Needs the Postgres database (DATABASE_URL) and reports/*.json.
 
-    python scripts/export_static.py            # needs the Postgres database used by the API (DATABASE_URL)
-
-Everything the site shows is precomputed here with the repository's own code: unitree.api.main.plan / plan_risk (so the
-plans, the assumption texts and the schedule-risk rules are exactly what the API returns), and the reports/*.json files
-(so every number on the Results page is read from a measured artifact, never typed into HTML or JS).
+    python scripts/export_static.py
 
 Writes (relative to site/):
-  data/manifest.json          what was exported, counts, source files
-  data/majors.json            every major with a plan (or the reason there is none)
-  data/plans/<major_id>.json  fresh-start plans (objective 'fewest' and, when valid, 'gpa') + schedule risk
-  data/courses/index.json     [course_id, title, units] for the search box
-  data/courses/<SUBJECT>.json course records (loaded on demand) - course-level aggregates only
-  data/courses/search_text.json   prerequisite text for search (loaded on demand); catalog descriptions are deliberately NOT published
-  data/results.json           measured numbers from reports/*.json, each labelled with its source file
+  data/planner.json               majors, prerequisite trees, offering probabilities and GPA forecasts for the browser planner
+  data/courses/index.json         [course_id, title, units] for the search box
+  data/courses/<SUBJECT>.json     course records, loaded on demand (course-level aggregates only)
+  data/courses/search_text.json   prerequisite text for search, loaded on demand
+  data/results.json               measured numbers from reports/*.json, each labelled with its source file
+  data/manifest.json              counts and source files
 
-Course-level grade aggregates only: no per-person grade rows and no raw API dumps are written."""
+No course descriptions, sections or per-person rows are written."""
 from __future__ import annotations
 
 import argparse
@@ -32,13 +27,11 @@ sys.path.insert(0, str(ROOT))
 from sqlalchemy import create_engine, text  # noqa: E402
 
 from unitree import config as C  # noqa: E402
-from unitree.prereq.tree import clean_text  # noqa: E402
+from unitree.planner.plan import PROB_THRESHOLD  # noqa: E402
+from unitree.prereq.tree import clean_text, course_ids  # noqa: E402
 from unitree.api import main as API  # noqa: E402
-from unitree.ids import index_to_code  # noqa: E402,F401
 
 SITE = ROOT / "site"
-START = "20271"
-SAMPLES = 300
 QN = {"1": "Winter", "2": "Spring", "3": "Summer", "4": "Fall"}
 
 
@@ -83,59 +76,45 @@ def load_report(name: str):
     return json.loads(f.read_text()) if f.exists() else None
 
 
-def tree_plan_summary(p: dict) -> dict:
-    return dict(n_quarters=len(p["quarters"]), total_units=sum(q["units"] for q in p["quarters"]),
-                last_quarter=p["quarters"][-1]["quarter"] if p["quarters"] else None, expected_gpa=p.get("expected_gpa"))
+def pack_tree(tree):
+    """Compact prerequisite tree; the format is documented in site/engine.js."""
+    if "op" in tree:
+        return {"o": tree["op"], "a": [pack_tree(a) for a in tree["args"]]}
+    if "course" in tree:
+        if tree.get("concurrent") or tree.get("min_grade"):
+            return [tree["course"], int(bool(tree.get("concurrent"))), tree.get("min_grade") or 0]
+        return tree["course"]
+    return {"x": clean_text(tree["other"])}
 
 
-def export_majors(out: Path) -> tuple[list[dict], int]:
-    d = API.D()
-    rows = []
-    size = 0
+def pack_prob(p: float) -> float:
+    """Four decimals, without letting rounding move a probability across the planner's 0.5 threshold."""
+    r = round(p, 4)
+    return r if (r >= PROB_THRESHOLD) == (p >= PROB_THRESHOLD) else 0.4999
+
+
+def planner_data(d) -> dict:
+    """Everything the browser planner (site/engine.js) needs. The published schedule is not included, so every modelled quarter
+    uses the offering model."""
+    quarters = sorted(d.pred_quarters)
+    modelled = {c for c, _ in d.prob}
+    courses = {}
+    for c in sorted(d.known):
+        hist = [round(3 * d.hist.get((c, q), 0)) for q in (1, 2, 3, 4)]
+        tree = d.trees.get(c)
+        row = [d.meta[c]["title"] or "", d.units.get(c, 0), int(c in d.catalog) + 2 * int(c in d.new_courses),
+               [pack_prob(d.prob.get((c, q), 0.0)) for q in quarters] if c in modelled else 0,
+               hist if any(hist) else 0, list(d.gpa[c]) if c in d.gpa else 0, pack_tree(tree) if tree else 0]
+        while len(row) > 3 and not row[-1]:
+            row.pop()
+        courses[c] = row
+    recal = load_report("schedule_risk_recal")
     with API.STATE["eng"].connect() as cx:
         notes = {r[0]: r[1] for r in cx.execute(text("select major_id, parse_note from majors"))}
-    for mid, m in sorted(d.majors.items(), key=lambda kv: (kv[1]["name"], kv[0])):
-        row = dict(major_id=mid, name=m["name"], parse_status=m["status"], plan_available=False, reason=None, objectives=[])
-        if m["status"] == "failed":
-            row["reason"] = f"Requirement sheet could not be parsed ({notes.get(mid) or 'unknown reason'})."
-            rows.append(row)
-            continue
-        done: set = set()
-        try:
-            fewest = API.plan(API.PlanIn(major_id=mid, start=START, objective="fewest"))
-        except Exception as e:  # noqa: BLE001
-            row["reason"] = f"Planner error: {type(e).__name__}"
-            rows.append(row)
-            continue
-        if not fewest["plan"]["quarters"]:
-            row["reason"] = "The requirement sheet parsed to no plannable courses, so there is nothing to plan."
-            rows.append(row)
-            continue
-        if not fewest["validation"]["valid"]:
-            errs = fewest["validation"]["errors"]
-            row["reason"] = "The generated plan did not pass rule-based checking: " + "; ".join(errs[:3]) + (
-                f" (+{len(errs) - 3} more)" if len(errs) > 3 else "")
-            rows.append(row)
-            continue
-        entry = dict(major_id=mid, name=m["name"], parse_status=m["status"], start=START, completed=sorted(done),
-                     objectives={"fewest": rnd(fewest)})
-        row["plan_available"] = True
-        row["objectives"] = ["fewest"]
-        row["summary"] = tree_plan_summary(fewest["plan"])
-        gpa = API.plan(API.PlanIn(major_id=mid, start=START, objective="gpa"))
-        if gpa["validation"]["valid"] and gpa["plan"].get("objective") == "gpa":
-            entry["objectives"]["gpa"] = rnd(gpa)
-            row["objectives"].append("gpa")
-            row["gpa_summary"] = tree_plan_summary(gpa["plan"])
-            row["gpa_differs"] = [[c["course_id"] for c in q["courses"]] for q in gpa["plan"]["quarters"]] != \
-                                 [[c["course_id"] for c in q["courses"]] for q in fewest["plan"]["quarters"]]
-        # schedule risk exactly as the API computes it (default objective, S=300, recalibrated probabilities)
-        entry["risk"] = rnd(API.plan_risk(API.RiskIn(major_id=mid, start=START, samples=SAMPLES)))
-        entry["risk_note"] = ("The simulator regenerates the default (fewest-courses) plan, as the API does, so this panel "
-                              "describes that plan.")
-        size += dump(out / "plans" / f"{mid}.json", entry)
-        rows.append(row)
-    return rows, size
+    majors = [dict(id=k, name=m["name"], status=m["status"], **(dict(reason=notes.get(k) or "unknown reason") if m["status"] == "failed" else dict(tree=m["tree"])))
+              for k, m in sorted(d.majors.items(), key=lambda kv: (kv[1]["name"], kv[0]))]
+    return dict(quarters=quarters, courses=courses, majors=majors, gpa_subject=d.gpa_subject, gpa_global=d.gpa_global,
+                recal=dict(x=recal["x"], y=recal["y"]), risk_status=load_report("schedule_risk")["label_plan_risk"])
 
 
 def simplify(tree):
@@ -154,17 +133,7 @@ def simplify(tree):
     return {"other": clean_text(tree["other"])}
 
 
-def tree_refs(tree, out: set):
-    if not tree:
-        return
-    if "op" in tree:
-        for a in tree["args"]:
-            tree_refs(a, out)
-    elif "course" in tree:
-        out.add(tree["course"])
-
-
-def export_courses(out: Path, plan_courses: set) -> dict:
+def export_courses(out: Path, extra: set) -> dict:
     d, eng = API.D(), API.STATE["eng"]
 
     def rows(sql):
@@ -172,7 +141,7 @@ def export_courses(out: Path, plan_courses: set) -> dict:
             return [dict(r._mapping) for r in cx.execute(text(sql))]
 
     crs = rows("select course_id, title, description, units_min, units_max, in_catalog from courses")
-    keep = {c["course_id"] for c in crs if c["in_catalog"]} | plan_courses
+    keep = {c["course_id"] for c in crs if c["in_catalog"]} | extra
     prereq_txt = {r["course_id"]: r["text"] for r in rows("select course_id, text from prereq_raw")}
     grades = {r["course_id"]: r for r in rows(
         """select course_id, n_students, n_quarters, hidden, gpa, gpa_lo, gpa_hi,
@@ -196,7 +165,7 @@ def export_courses(out: Path, plan_courses: set) -> dict:
         if prereq_txt.get(cid):
             rec["p"] = prereq_txt[cid].strip()
         if not c["in_catalog"]:
-            rec["nc"] = 1  # referenced by a plan but no longer in the catalog
+            rec["nc"] = 1  # named in a prerequisite but not in the current catalog
         tr = simplify(d.trees.get(cid))
         if tr:
             rec["tr"] = tr
@@ -329,7 +298,8 @@ def build_results() -> dict:
                              sub=f"{c['valid']} of {c['majors']} fully parsed, {pa['valid']} of {pa['majors']} partially parsed (empty transcript, {p['max_units_per_quarter']} units/quarter max)", source=src))
         rows = [["Fully parsed requirements", str(c["majors"]), str(c["valid"]), f"{c['valid_pct']:.1f}%"],
                 ["Partially parsed (only the parsed part is planned and checked)", str(pa["majors"]), str(pa["valid"]), f"{pa['valid_pct']:.1f}%"]]
-        notes = [f"Plans start in {qlabel(p['start_quarter'])}. A separate rule-based checker (not UCSB's degree audit) re-checks prerequisite order, unit caps and requirement coverage for every plan.",
+        notes = [f"Measured with the published {qlabel(p['start_quarter'])} schedule. The planner on this site uses offering predictions for every quarter, so its count can differ slightly.",
+                 f"Plans start in {qlabel(p['start_quarter'])}. A separate rule-based checker (not UCSB's degree audit) re-checks prerequisite order, unit caps and requirement coverage for every plan.",
                  f"{p['plans_using_new_course_assumption']} of {tot_v} valid plans rely on the 'new catalog course is assumed offered' assumption and say so." if "plans_using_new_course_assumption" in p else ""]
         if gm:
             notes.append(f"GPA mode: {gm['valid_in_gpa_mode']} of {gm['majors_compared']} fully parsed majors keep a valid plan; {gm['plans_that_differ']} plans differ from the default. Where they differ, the forecast plan GPA changes by "
@@ -423,49 +393,29 @@ def build_results() -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--site", default=str(SITE), help="output directory (default: site/)")
-    ap.add_argument("--only-majors", nargs="*", help="debug: restrict to these major ids")
     a = ap.parse_args(argv)
     site = Path(a.site)
     out = site / "data"
-    if out.exists():
-        shutil.rmtree(out)
     eng = create_engine(C.DATABASE_URL, pool_pre_ping=True)
     API.STATE["eng"] = eng
     API.STATE["data"] = API.load_data(eng)
     API.STATE["planner"] = API.Planner(API.STATE["data"])
     d = API.D()
-    if a.only_majors:
-        d.majors = {k: v for k, v in d.majors.items() if k in set(a.only_majors)}
 
-    majors, plan_bytes = export_majors(out)
-    dump(out / "majors.json", majors)
-    plan_courses: set = set()
-    for pf in (out / "plans").glob("*.json"):
-        e = json.loads(pf.read_text())
-        for ob in e["objectives"].values():
-            plan_courses |= {c["course_id"] for q in ob["plan"]["quarters"] for c in q["courses"]}
-        for r in (e["risk"]["risk"].get("fragile") or []):
-            plan_courses.add(r[0])
-    # prerequisite-tree references: keep those too so linked nodes resolve to a record when the course exists
-    refs: set = set()
-    for c in plan_courses:
-        tree_refs(d.trees.get(c), refs)
-    cinfo = export_courses(out, plan_courses | {r for r in refs if r in d.known})
+    data = planner_data(d)
+    if out.exists():
+        shutil.rmtree(out)
+    size = dump(out / "planner.json", data)
+    cinfo = export_courses(out, {c for c in d.known if c not in d.catalog and c in {x for t in d.trees.values() for x in course_ids(t)}})
     res = build_results()
     dump(out / "results.json", res)
 
-    n_ok = sum(1 for m in majors if m["plan_available"])
-    manifest = dict(
-        generated_utc=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        start_quarter=START, start_label=qlabel(START), risk_samples=SAMPLES,
-        n_majors=len(majors), n_majors_with_plan=n_ok, n_majors_without_plan=len(majors) - n_ok,
-        n_majors_with_gpa_plan=sum(1 for m in majors if "gpa" in m["objectives"]),
-        courses=cinfo, plan_bytes=plan_bytes, report_sources=res["sources"],
-        regenerate="python scripts/export_static.py")
+    manifest = dict(generated_utc=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), first_quarter=data["quarters"][0], last_quarter=data["quarters"][-1],
+                    n_majors=sum(1 for m in data["majors"] if m["status"] != "failed"), courses=cinfo, planner_bytes=size, report_sources=res["sources"])
     dump(out / "manifest.json", manifest)
     total = sum(f.stat().st_size for f in site.rglob("*") if f.is_file())
     nfiles = sum(1 for f in site.rglob("*") if f.is_file())
-    print(f"majors: {len(majors)} listed, {n_ok} with a rule-checked plan; courses: {cinfo['n_courses']} in {cinfo['n_shards']} shards")
+    print(f"majors: {manifest['n_majors']}; courses: {cinfo['n_courses']} in {cinfo['n_shards']} shards")
     print(f"site: {nfiles} files, {total / 1e6:.2f} MB uncompressed")
     return 0
 

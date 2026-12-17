@@ -12,7 +12,7 @@ UCSB students plan around prerequisite chains, uncertain course offerings and un
 4. **GPA forecast.** Gradient boosting with conformal intervals, used to choose among interchangeable courses.
 5. **Planner.** Critical-path scheduling and a separate rule checker: valid plans for 29 of 35 fully parsed and 58 of 98 partially parsed majors.
 6. **Schedule risk.** Monte Carlo simulation with replanning, backtested on past quarters.
-7. **Service.** FastAPI, a web frontend, Docker, CI and a static demo.
+7. **Service.** FastAPI, Docker, CI and a web app that runs the planner in the browser.
 
 ## Key decisions
 

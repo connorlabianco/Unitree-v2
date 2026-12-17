@@ -1,5 +1,5 @@
 'use strict';
-/* UniTree v2 static demo. Plain JS, no dependencies. All data are precomputed JSON under data/ (relative URLs only). */
+/* UniTree v2 web app. Plain JavaScript with no dependencies; planning runs in the browser (engine.js) on JSON under data/. */
 const $ = (s, r = document) => r.querySelector(s);
 const QN = {1: 'Winter', 2: 'Spring', 3: 'Summer', 4: 'Fall'};
 const qname = (c) => `${QN[c[4]]} ${c.slice(0, 4)}`;
@@ -42,120 +42,212 @@ function route() {
 }
 async function render() {
   const {view, args} = route();
+  stopRisk();
+  if (!args.length) window.scrollTo(0, 0);
   document.querySelectorAll('nav a').forEach((a) => {
     if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  document.title = `UniTree v2: ${{planner: 'Planner', courses: 'Course explorer', results: 'Results'}[view] || 'Planner'}`;
+  document.title = `UniTree v2: ${{planner: 'Planner', next: 'Next courses', courses: 'Course explorer', results: 'Results'}[view] || 'Planner'}`;
   try {
     if (view === 'courses' && $('#q') && $('#detail')) {   // already on the explorer: keep the search box and hits, swap the detail
       const id = args.join('/');
       if (id) await showCourse(id); else $('#detail').innerHTML = '';
     } else if (view === 'courses') await viewCourses(args.join('/'));
     else if (view === 'results') await viewResults();
-    else await viewPlanner(args[0], args[1]);
+    else if (view === 'next') await viewNext();
+    else await viewPlanner();
   } catch (e) {
     main.innerHTML = `<div class="panel"><h2>Something went wrong</h2><p>${esc(e.message)}</p><p class="muted">If you opened index.html from disk, serve the folder over HTTP instead (for example <code>python -m http.server</code>); browsers block fetch() on file:// URLs.</p></div>`;
   }
 }
 window.addEventListener('hashchange', () => { render(); });
 
-// ---- planner ---------------------------------------------------------------------------------------------------
-const offerLabel = (c) => {
-  const s = c.offering_source || '';
-  if (s.startsWith('new course')) return 'assumed offered (new course, no schedule history)';
-  if (s === 'model') return `predicted (${Math.round(c.offering_prob * 100)}%)`;
-  if (s.startsWith('published')) return 'published schedule';
-  return `recent pattern (${Math.round(c.offering_prob * 100)}%)`;
-};
-const gpaCell = (c) => (c.expected_gpa == null ? '' : `${c.expected_gpa.toFixed(2)}${c.gpa_range80 ? ` <span class="ci">(${c.gpa_range80[0].toFixed(1)}–${c.gpa_range80[1].toFixed(1)})</span>` : ' <span class="ci">(avg)</span>'}`);
+// ---- student profile, kept in this browser only ------------------------------------------------------------------
+const DEFAULTS = {major: 'BS_CMPSC', completed: [], start: '20271', maxUnits: 18, summer: false, objective: 'fewest'};
+const state = {...DEFAULTS};
+try { Object.assign(state, JSON.parse(localStorage.getItem('unitree') || '{}')); } catch { /* storage unavailable */ }
+const save = () => { try { localStorage.setItem('unitree', JSON.stringify(state)); } catch { /* storage unavailable */ } };
 
-async function viewPlanner(majorId, obj) {
-  const majors = await getJSON('data/majors.json');
-  const ok = majors.filter((m) => m.plan_available), no = majors.filter((m) => !m.plan_available);
-  if (!majorId || !ok.some((m) => m.major_id === majorId)) {
-    const cs = ok.find((m) => m.name.startsWith('Computer Science - BS'));
-    majorId = (cs || ok[0]).major_id;
+let engineData = null;
+async function loadEngine() {
+  if (!engineData) {
+    engineData = Engine.load(await getJSON('data/planner.json'));
+    engineData.byKey = new Map([...engineData.known].map((id) => [id.replace(/\s+/g, '').toUpperCase(), id]));
+    const m = engineData.majors.get(state.major);
+    if (!m || m.status === 'failed') state.major = DEFAULTS.major;
+    state.completed = state.completed.filter((c) => engineData.known.has(c));
+    if (!startQuarters(engineData).includes(state.start)) state.start = DEFAULTS.start;
   }
-  const m = ok.find((x) => x.major_id === majorId);
-  if (obj !== 'gpa' || !m.objectives.includes('gpa')) obj = 'fewest';
-  const opts = ok.map((x) => `<option value="${esc(x.major_id)}"${x.major_id === majorId ? ' selected' : ''}>${esc(x.name)}${x.parse_status === 'partial' ? ' (partial requirements)' : ''}</option>`).join('');
-  main.innerHTML = `
-  <div class="grid2">
-    <section class="panel" aria-labelledby="ctl">
-      <h2 id="ctl">Choose a major</h2>
-      <label for="major">Major (${ok.length} with a rule-checked plan)</label>
-      <select id="major">${opts}</select>
-      <fieldset><legend>Plan for</legend>
-        <label class="radio"><input type="radio" name="obj" value="fewest"${obj === 'fewest' ? ' checked' : ''}><span>Fewest extra courses</span></label>
-        <label class="radio"><input type="radio" name="obj" value="gpa"${obj === 'gpa' ? ' checked' : ''}${m.objectives.includes('gpa') ? '' : ' disabled'}><span>Highest expected GPA${m.objectives.includes('gpa') ? '' : ' (not available for this major)'}</span></label>
-      </fieldset>
-      <p class="muted small" id="assumpt-fixed"></p>
-      <details><summary>${no.length} majors without a plan</summary>
-        <p class="muted small">These are listed rather than hidden. A plan is shown only when the separate rule-based checker accepts it.</p>
-        <ul class="plain small">${no.map((x) => `<li><strong>${esc(x.name)}</strong>: ${esc(x.reason)}</li>`).join('')}</ul></details>
-    </section>
-    <section id="planout" aria-live="polite"></section>
-  </div>`;
-  const go = (mid, o) => { location.hash = `#/planner/${encodeURIComponent(mid)}/${o}`; };
-  $('#major').addEventListener('change', (e) => go(e.target.value, obj));
-  main.querySelectorAll('input[name=obj]').forEach((r) => r.addEventListener('change', (e) => go(majorId, e.target.value)));
-  const entry = await getJSON(`data/plans/${encodeURIComponent(majorId)}.json`);
-  $('#assumpt-fixed').textContent = `Fresh start: no completed courses, ${qname(entry.start)} start, ${entry.objectives.fewest.plan.max_units} units per quarter at most, summer excluded.`;
-  const p = entry.objectives[obj];
-  $('#planout').innerHTML = planHtml(m, p, obj, entry) + riskHtml(entry);
-  wireRisk();
+  return engineData;
+}
+const startQuarters = (d) => d.quarters.filter((q) => q >= DEFAULTS.start && q[4] !== '3').slice(0, 6);
+const EXAMPLE = ['MATH 3A', 'MATH 3B', 'MATH 4A', 'CMPSC 8', 'CMPSC 16', 'CMPSC 24', 'PHYS 7A', 'WRIT 2'];
+
+function profileHtml(d) {
+  const majors = [...d.majors.values()].filter((m) => m.status !== 'failed');
+  const missing = d.majors.size - majors.length;
+  return `<section class="panel" aria-labelledby="ctl">
+    <h2 id="ctl">About you</h2>
+    <label for="major">Major</label>
+    <select id="major">${majors.map((m) => `<option value="${esc(m.id)}"${m.id === state.major ? ' selected' : ''}>${esc(m.name)}${m.status === 'partial' ? ' (partial requirements)' : ''}</option>`).join('')}</select>
+    <label for="add">Completed courses</label>
+    <input type="text" id="add" placeholder="e.g. MATH 3A, CMPSC 16" autocomplete="off" aria-describedby="addhelp">
+    <div id="suggest" class="suggest"></div>
+    <p class="muted small" id="addhelp">Type a course and press Enter, or paste a list separated by commas.</p>
+    <p id="addmsg" class="small" role="status"></p>
+    <div id="done"></div>
+    <div class="row2">
+      <div><label for="start">Start planning in</label>
+        <select id="start">${startQuarters(d).map((q) => `<option value="${q}"${q === state.start ? ' selected' : ''}>${qname(q)}</option>`).join('')}</select></div>
+      <div><label for="units">Units per quarter, at most</label>
+        <select id="units">${[12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map((u) => `<option${u === state.maxUnits ? ' selected' : ''}>${u}</option>`).join('')}</select></div>
+    </div>
+    <fieldset><legend>When there is a choice, prefer</legend>
+      <label class="radio"><input type="radio" name="obj" value="fewest"${state.objective === 'fewest' ? ' checked' : ''}><span>Fewest extra courses</span></label>
+      <label class="radio"><input type="radio" name="obj" value="gpa"${state.objective === 'gpa' ? ' checked' : ''}><span>Highest expected GPA</span></label>
+    </fieldset>
+    <label class="chk"><input type="checkbox" id="summer"${state.summer ? ' checked' : ''}> Include summer quarters</label>
+    <p class="muted small">Everything is calculated in your browser. Your courses are not sent anywhere.${missing ? ` ${missing} majors are not listed because their requirement sheets could not be read.` : ''}</p>
+  </section>`;
 }
 
-function planHtml(m, r, obj, entry) {
-  const p = r.plan, v = r.validation;
-  const sum = obj === 'gpa' ? m.gpa_summary : m.summary;
-  const rows = p.quarters.map((q) => `
-    <div class="qhead">${qname(q.quarter)} <span class="badge">${q.units} units</span>${q.expected_gpa != null ? `<span class="badge warn">expected GPA ${q.expected_gpa.toFixed(2)}</span>` : ''}</div>
-    <div class="tablewrap"><table><caption class="sr">${qname(q.quarter)} courses</caption>
-      <thead><tr><th scope="col">Course</th><th scope="col">Title</th><th scope="col" class="num">Units</th><th scope="col">Expected GPA (80% range)</th><th scope="col">Offering</th></tr></thead>
-      <tbody>${q.courses.map((c) => `<tr><td>${courseLink(c.course_id)}</td><td>${esc(c.title)}</td><td class="num">${c.units}</td><td>${gpaCell(c)}</td><td class="muted">${esc(offerLabel(c))}</td></tr>`).join('')}</tbody></table></div>`).join('');
-  const same = obj === 'gpa' && m.gpa_differs === false ? '<p class="muted small">In this case the highest-GPA plan chose the same courses as the fewest-courses plan.</p>' : '';
-  return `<div class="panel"><h2>${esc(p.major)} <span class="badge ok">passes rule check</span>${m.parse_status === 'partial' ? '<span class="badge warn">partial requirements</span>' : ''}${p.expected_gpa != null ? `<span class="badge gold">plan expected GPA ${p.expected_gpa.toFixed(2)}</span>` : ''}</h2>
-    <p class="muted">${sum.n_quarters} quarters, ${sum.total_units} units, finishing ${qname(sum.last_quarter)}. Re-checked by a separate rule-based checker (prerequisite order, unit caps, requirement coverage): ${v.valid ? 'no errors' : esc(v.errors.join('; '))}.</p>
-    ${same}${p.objective_note ? `<p class="muted">${esc(p.objective_note)}</p>` : ''}
-    ${p.skipped_requirements.length ? `<details><summary>${p.skipped_requirements.length} requirement(s) not planned (the catalog does not list their courses)</summary><ul class="plain small">${p.skipped_requirements.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></details>` : ''}
-    ${rows}
-    <h3>Assumptions</h3><ul class="plain small">${r.assumptions.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
-  </div>`;
-}
-
-function riskHtml(entry) {
-  const r = entry.risk, k = r.risk;
-  let num, frag = '', bk = '';
-  if (k.infeasible_plan) {
-    num = `<p>${esc(k.label)}</p>`;
-  } else {
-    if (!r.in_validated_range) {
-      num = `<p>This plan ends in ${qname(k.planned_last_quarter)}, beyond the 12 quarters the offering model covers, and the backtest only tested plans inside that window. No percentage is shown.</p>`;
-    } else {
-      num = `<p>In ${k.S} sampled offering scenarios you finish by ${qname(k.planned_last_quarter)} in <strong>${pc(k.p_on_time)}</strong>; expected delay ${k.expected_delay.toFixed(1)} quarters.${r.validated ? '' : ` <span class="muted">Status: ${esc(r.status)}. In backtests this matched, but did not clearly beat, a simpler rule built on recent offering history.</span>`}</p>`;
-    }
-    frag = k.fragile.some((f) => f[2] >= 0.01) ? `<div class="tablewrap"><table><thead><tr><th scope="col">Planned course</th><th scope="col">Quarter</th><th scope="col">Delays you if missing, in</th></tr></thead><tbody>${k.fragile.filter((f) => f[2] >= 0.01).map((f) => `<tr><td>${courseLink(f[0])}</td><td>${qname(f[1])}</td><td>${pc(f[2])} of scenarios</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No single planned course repeatedly caused a delay in the sampled scenarios.</p>';
-    if (k.backups.length) {
-      bk = `<details><summary>Backup options and how likely they are offered</summary><ul class="plain small">${k.backups.slice(0, 6).map((b) => `<li><strong>${esc(b.course)}</strong> in ${qname(b.quarter)}${b.pool ? ` <span class="muted">(${esc(b.pool)})</span>` : ''}: ${b.alternatives.map((a) => `${esc(a.course)} (${pc(a.p_planned_quarter)} that quarter, ${pc(a.p_any_of_next_4_quarters)} in the next 4${a.already_completed ? ', already completed' : ''}${a.already_planned ? ', already in the plan' : ''})`).join('; ')}</li>`).join('')}</ul></details>`;
-    }
-  }
-  return `<div class="panel" id="riskpanel"><h2>Schedule risk <span class="badge ${r.validated ? 'ok' : 'warn'}">${esc(r.status)}</span></h2>
-    <p class="muted small">Which planned courses could delay you if they are not offered. <button type="button" id="riskToggle" aria-expanded="false" aria-controls="riskbody">Show schedule risk</button></p>
-    <div id="riskbody" hidden>
-      ${num}${frag}${bk}
-      <p class="muted small">${esc(r.disclaimer)}</p>
-      <p class="muted small">${esc(entry.risk_note)}</p>
-    </div></div>`;
-}
-function wireRisk() {
-  const b = $('#riskToggle'); if (!b) return;
-  b.addEventListener('click', () => {
-    const body = $('#riskbody'), open = body.hidden;
-    body.hidden = !open;
-    b.setAttribute('aria-expanded', String(open));
-    b.textContent = open ? 'Hide schedule risk' : 'Show schedule risk';
+function wireProfile(d, update) {
+  const add = $('#add'), box = $('#suggest'), msg = $('#addmsg');
+  const changed = () => { save(); drawDone(); update(); };
+  const drawDone = () => {
+    $('#done').innerHTML = state.completed.length
+      ? `<ul class="chips">${state.completed.map((c) => `<li><button type="button" class="chip" data-remove="${esc(c)}" aria-label="Remove ${esc(c)}">${esc(c)} <span aria-hidden="true">&times;</span></button></li>`).join('')}</ul><button type="button" class="link" id="clear">Clear all</button>`
+      : '<button type="button" class="link" id="example">Try an example student</button>';
+  };
+  const addCourses = (ids) => { state.completed = [...new Set([...state.completed, ...ids])].sort(); changed(); };
+  const find = (t) => d.byKey.get(t.replace(/\s+/g, '').toUpperCase());
+  const matches = () => {
+    const k = add.value.replace(/\s+/g, '').toUpperCase();
+    if (k.length < 2 || /[,;\n]/.test(add.value)) return [];
+    const t = add.value.trim().toLowerCase(), out = [];
+    for (const [key, id] of d.byKey) if (key.startsWith(k) && !state.completed.includes(id)) out.push(id);
+    if (out.length < 8) for (const [id, title] of d.titles) if (title.toLowerCase().includes(t) && d.catalog.has(id) && !out.includes(id) && !state.completed.includes(id)) { out.push(id); if (out.length >= 8) break; }
+    return out.sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).slice(0, 8);
+  };
+  const submit = () => {
+    const parts = add.value.split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
+    if (!parts.length) return;
+    const ok = [], bad = [];
+    for (const x of parts) { const id = find(x); if (id) ok.push(id); else bad.push(x); }
+    if (!ok.length && parts.length === 1 && matches().length) ok.push(matches()[0]), bad.pop();
+    add.value = ''; box.innerHTML = '';
+    msg.textContent = bad.length ? `Not found: ${bad.join(', ')}` : '';
+    if (ok.length) addCourses(ok);
+  };
+  add.addEventListener('input', () => {
+    msg.textContent = '';
+    box.innerHTML = matches().map((id) => `<button type="button" data-add="${esc(id)}"><strong>${esc(id)}</strong> ${esc(d.titles.get(id))}</button>`).join('');
   });
+  add.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  box.addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) { add.value = ''; box.innerHTML = ''; addCourses([b.dataset.add]); add.focus(); } });
+  $('#done').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'example') { state.major = 'BS_CMPSC'; $('#major').value = state.major; addCourses(EXAMPLE.filter((c) => d.known.has(c))); return; }
+    state.completed = b.id === 'clear' ? [] : state.completed.filter((c) => c !== b.dataset.remove);
+    changed(); add.focus();
+  });
+  $('#major').addEventListener('change', (e) => { state.major = e.target.value; changed(); });
+  $('#start').addEventListener('change', (e) => { state.start = e.target.value; changed(); });
+  $('#units').addEventListener('change', (e) => { state.maxUnits = +e.target.value; changed(); });
+  $('#summer').addEventListener('change', (e) => { state.summer = e.target.checked; changed(); });
+  main.querySelectorAll('input[name=obj]').forEach((r) => r.addEventListener('change', (e) => { state.objective = e.target.value; changed(); }));
+  drawDone();
+}
+
+// ---- planner ---------------------------------------------------------------------------------------------------
+const offerLabel = (c) => (c.source === 'new' ? 'assumed (no past records)' : `${c.source === 'model' ? 'predicted' : 'recent pattern'} (${pc(c.prob)})`);
+const gpaCell = (c) => (c.gpa == null ? '' : `${f2(c.gpa)} <span class="ci">${c.range ? `(${c.range[0].toFixed(1)}–${c.range[1].toFixed(1)})` : '(subject average)'}</span>`);
+let riskWorker = null;
+
+async function viewPlanner() {
+  main.innerHTML = '<p class="muted">Loading the planner...</p>';
+  const d = await loadEngine();
+  main.innerHTML = `<div class="grid2">${profileHtml(d)}<section id="out" aria-live="polite"></section></div>`;
+  const update = () => { stopRisk(); $('#out').innerHTML = planHtml(d); $('#riskrun')?.addEventListener('click', runRisk); };
+  wireProfile(d, update);
+  update();
+}
+
+function planHtml(d) {
+  const done = new Set(state.completed), m = d.majors.get(state.major);
+  const p = new Engine.Planner(d).generate(state.major, done, {start: state.start, maxUnits: state.maxUnits, summer: state.summer, objective: state.objective});
+  const v = Engine.validate(d, p, done), rows = p.quarters.flatMap((q) => q.courses), units = p.quarters.reduce((s, q) => s + q.units, 0);
+  const partial = m.status === 'partial' ? '<span class="badge warn">partial requirements</span>' : '';
+  const skipped = p.skipped.length ? `<details><summary>${p.skipped.length} requirement${p.skipped.length === 1 ? '' : 's'} not planned</summary><p class="muted small">The catalog does not list the courses for these, or none can be scheduled.</p><ul class="plain small">${p.skipped.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '';
+  if (!rows.length) {
+    const nothing = v.valid ? (Engine.namedCourses(m.tree).size ? 'You have completed every requirement this planner can read for this major.' : 'The requirement sheet for this major lists no specific courses, so there is nothing to plan.') : 'No plan could be made from the requirements that can be read.';
+    return `<div class="panel"><h2>${esc(m.name)} ${partial}</h2><p>${nothing}</p>${skipped}</div>`;
+  }
+  const quarters = p.quarters.map((q) => `
+    <div class="qhead">${qname(q.quarter)} <span class="badge">${q.units} units</span>${q.gpa ? `<span class="badge warn">expected GPA ${f2(q.gpa)}</span>` : ''}</div>
+    <div class="tablewrap"><table><caption class="sr">${qname(q.quarter)} courses</caption>
+      <thead><tr><th scope="col">Course</th><th scope="col">Title</th><th scope="col" class="num">Units</th><th scope="col">Expected GPA (80% range)</th><th scope="col">Offered</th></tr></thead>
+      <tbody>${q.courses.map((c) => `<tr><td>${courseLink(c.id)}</td><td>${esc(d.titles.get(c.id))}</td><td class="num">${c.units}${c.unitsAssumed ? '*' : ''}</td><td>${gpaCell(c)}</td><td class="muted">${offerLabel(c)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+  const notes = ['Offerings are predictions from past grade records, not the published schedule. Check GOLD before you register.',
+    'Class standing, consent and major restrictions are not checked.', 'Expected GPA is the forecast average for past students in a course, not a prediction of your grade.'];
+  if (rows.some((c) => c.source === 'new')) notes.push('Courses with no past records are assumed to run. Confirm them with the department.');
+  if (rows.some((c) => c.unitsAssumed)) notes.push('* The catalog gives no fixed unit count, so 4 is assumed.');
+  return `<div class="panel"><h2>${esc(m.name)} <span class="badge ${v.valid ? 'ok' : 'bad'}">${v.valid ? 'passes rule check' : 'incomplete plan'}</span>${partial}${p.gpa ? `<span class="badge gold">expected GPA ${f2(p.gpa)}</span>` : ''}</h2>
+    <p class="muted">${rows.length} course${rows.length === 1 ? '' : 's'}, ${units} units, finishing ${qname(p.quarters[p.quarters.length - 1].quarter)}.${v.valid ? ' Prerequisite order, unit limits and requirement coverage were checked separately.' : ''}</p>
+    ${v.valid ? '' : `<div class="callout"><strong>What is missing</strong><ul class="plain small">${v.errors.slice(0, 8).map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`}
+    ${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}${skipped}${quarters}
+    <h3>Good to know</h3><ul class="plain small">${notes.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+    ${v.valid ? `<div class="panel" id="riskpanel"><h2>Schedule risk <span class="badge warn">${esc(d.riskStatus)}</span></h2>
+      <p class="muted small">Simulates which courses actually run and replans when one does not.${state.objective === 'gpa' ? ' It uses the plan with the fewest extra courses.' : ''}</p>
+      <div id="riskbody"><button type="button" id="riskrun">Run 300 simulations</button></div></div>` : ''}`;
+}
+
+function stopRisk() { if (riskWorker) { riskWorker.terminate(); riskWorker = null; } }
+function runRisk() {
+  stopRisk();
+  const body = $('#riskbody');
+  body.innerHTML = '<progress max="1" value="0" aria-label="Simulation progress"></progress>';
+  riskWorker = new Worker('worker.js');
+  riskWorker.onerror = () => { body.innerHTML = '<p>The simulation could not run in this browser.</p>'; stopRisk(); };
+  riskWorker.onmessage = ({data: x}) => {
+    if (x.progress) { body.firstChild.value = x.progress; return; }
+    body.innerHTML = x.error ? `<p>The simulation failed: ${esc(x.error)}</p>` : riskHtml(x.result);
+    stopRisk();
+  };
+  riskWorker.postMessage({majorId: state.major, completed: state.completed, options: {start: state.start, maxUnits: state.maxUnits, summer: state.summer, samples: 300}});
+}
+function riskHtml(r) {
+  if (!r.feasible) return '<p>There is no complete plan to simulate.</p>';
+  const head = r.inWindow ? `<p>You finish by ${qname(r.lastQuarter)} in <strong>${pc(r.onTime)}</strong> of ${r.samples} simulations. Average delay: ${r.expectedDelay.toFixed(1)} quarters.</p>`
+    : `<p>This plan ends in ${qname(r.lastQuarter)}, later than the offering model was tested, so no percentage is shown.</p>`;
+  const rows = r.fragile.filter((x) => x.share >= 0.01);
+  return `${head}${rows.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Course to watch</th><th scope="col">Planned for</th><th scope="col">Delays you if it does not run, in</th></tr></thead><tbody>${rows.map((x) => `<tr><td>${courseLink(x.id)}</td><td>${qname(x.quarter)}</td><td>${pc(x.share)} of simulations</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No single course repeatedly caused a delay.</p>'}
+    <p class="muted small">Based on past offering patterns only. It ignores seats, waitlists, grades and petitions, and is not your chance of graduating on time. In backtests it was about as good as a simpler rule based on recent offerings.</p>`;
+}
+
+// ---- what can I take next --------------------------------------------------------------------------------------
+async function viewNext() {
+  main.innerHTML = '<p class="muted">Loading...</p>';
+  const d = await loadEngine();
+  main.innerHTML = `<div class="grid2">${profileHtml(d)}<section id="out" aria-live="polite"></section></div>`;
+  let scope = 'major', subject = '';
+  const update = () => {
+    const done = new Set(state.completed);
+    const all = Engine.eligible(d, done, state.start, {majorId: scope === 'major' ? state.major : null});
+    const subjects = [...new Set(all.map((x) => x.id.slice(0, x.id.lastIndexOf(' '))))].sort();
+    if (!subjects.includes(subject)) subject = '';
+    const list = all.filter((x) => !subject || x.id.slice(0, x.id.lastIndexOf(' ')) === subject), shown = list.slice(0, 150);
+    $('#out').innerHTML = `<div class="panel"><h2>What you can take in ${qname(state.start)}</h2>
+      <div class="row2"><div><label for="scope">Show</label><select id="scope"><option value="major"${scope === 'major' ? ' selected' : ''}>Courses named in my major</option><option value="all"${scope === 'all' ? ' selected' : ''}>All courses</option></select></div>
+      <div><label for="subject">Subject</label><select id="subject"><option value="">All subjects</option>${subjects.map((x) => `<option${x === subject ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+      <p class="muted">${list.length.toLocaleString()} course${list.length === 1 ? '' : 's'} you meet the course prerequisites for and that will probably run${list.length > shown.length ? `, showing the first ${shown.length}. Pick a subject to narrow it down` : ''}.</p>
+      ${shown.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Course</th><th scope="col">Title</th><th scope="col" class="num">Units</th><th scope="col">Offered</th><th scope="col">Also required (not checked)</th></tr></thead>
+      <tbody>${shown.map((x) => `<tr><td>${courseLink(x.id)}</td><td>${esc(d.titles.get(x.id))}</td><td class="num">${d.units.get(x.id) ?? 'varies'}</td><td class="muted">${pc(x.prob)}</td><td class="muted small">${esc([...new Set(x.conditions)].join('; '))}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+    $('#scope').addEventListener('change', (e) => { scope = e.target.value; update(); });
+    $('#subject').addEventListener('change', (e) => { subject = e.target.value; update(); });
+  };
+  wireProfile(d, update);
+  update();
 }
 
 // ---- course explorer -------------------------------------------------------------------------------------------
@@ -295,8 +387,8 @@ async function viewResults() {
 
 // ---- boot ------------------------------------------------------------------------------------------------------
 getJSON('data/manifest.json').then((m) => {
-  $('#meta').textContent = `${m.n_majors_with_plan} majors with a rule-checked plan of ${m.n_majors}; ${m.courses.n_courses.toLocaleString()} courses on record (some are no longer in the current catalog); plans start ${m.start_label}; schedule risk from ${m.risk_samples} simulated scenarios per major.`;
-  $('#gen').textContent = `Precomputed static export generated ${m.generated_utc}. Regenerate with: ${m.regenerate}`;
+  $('#meta').textContent = `${m.n_majors} majors and ${m.courses.n_courses.toLocaleString()} courses. Offering predictions run through ${qname(m.last_quarter)}.`;
+  $('#gen').textContent = `Data exported ${m.generated_utc.slice(0, 10)}.`;
 }).catch((e) => { $('#meta').textContent = e.message; });
 render();
 

@@ -192,7 +192,7 @@ class Planner:
     def set_gpa(self, courses) -> float:
         """Unit-weighted mean forecast GPA of a set of courses (courses with no forecast at all count as 0 weight)."""
         num = den = 0.0
-        for c in courses:
+        for c in sorted(courses):
             g, _ = self.exp_gpa(c)
             if g is not None:
                 w = self.d.units.get(c, DEFAULT_UNITS)
@@ -342,15 +342,15 @@ class Planner:
         needed = self.expand(m["tree"], set(completed), notes)
         self._fixed = set()
         # close under prerequisites
-        todo = list(needed)
+        todo = sorted(needed)
         while todo:
             c = todo.pop()
             _, extra = self.prereq_cost(c, completed | needed)
             new = extra - needed
             needed |= new
-            todo += list(new)
+            todo += sorted(new)
         needed -= set(completed)
-        depth = {c: self._chain(c, needed, {}) for c in needed}
+        depth = {c: self._chain(c, needed, {}) for c in sorted(needed)}
         have, plan, assumed, unplaced = set(completed), [], set(), set(needed)
         qidx = quarter_index(start)
         for _ in range(horizon):
@@ -405,7 +405,7 @@ class Planner:
         if c in memo:
             return memo[c]
         best = 0
-        for o in needed:
+        for o in sorted(needed):
             if o not in stack and o != c and c in self._refs(o):
                 best = max(best, 1 + self._chain(o, needed, memo, stack | {c}))
         memo[c] = best
