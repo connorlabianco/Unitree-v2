@@ -3,14 +3,16 @@
     python scripts/export_static.py
 
 Writes (relative to site/):
-  data/planner.json               majors, prerequisite trees, offering probabilities and GPA forecasts for the browser planner
+  data/planner.json               majors, prerequisite trees, offering probabilities and GPA forecasts for site/engine.js
+  data/degrees.json               requirement sheets, GE tags and registration limits for site/degree.js (unitree/etl/degrees.py)
+  data/instructors.json           instructor grade gaps (scripts/instructor_grades.py)
   data/courses/index.json         [course_id, title, units] for the search box
   data/courses/<SUBJECT>.json     course records, loaded on demand (course-level aggregates only)
   data/courses/search_text.json   prerequisite text for search, loaded on demand
   data/results.json               measured numbers from reports/*.json, each labelled with its source file
   data/manifest.json              counts and source files
 
-No course descriptions, sections or per-person rows are written."""
+No course descriptions, sections or student rows are written. Instructor names appear only in instructors.json."""
 from __future__ import annotations
 
 import argparse
@@ -27,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 from sqlalchemy import create_engine, text  # noqa: E402
 
 from unitree import config as C  # noqa: E402
+from unitree.etl import degrees  # noqa: E402
 from unitree.planner.plan import PROB_THRESHOLD  # noqa: E402
 from unitree.prereq.tree import clean_text, course_ids  # noqa: E402
 from unitree.api import main as API  # noqa: E402
@@ -202,7 +205,7 @@ def export_courses(out: Path, extra: set) -> dict:
 def build_results() -> dict:
     """Every number on the Results page is composed here from reports/*.json (the same artifacts the README uses)."""
     R = {n: load_report(n) for n in ("pipeline", "offering", "offering_union_check", "gpa_forecast", "grades", "planner",
-                                     "prereq_eval", "prereq_auto_eval", "schedule_risk", "external_checks")}
+                                     "prereq_eval", "prereq_auto_eval", "schedule_risk", "external_checks", "degree_planner", "instructor_grades")}
     n_ = lambda x: f"{int(x):,}"  # noqa: E731
     sections, headline = [], []
 
@@ -289,22 +292,35 @@ def build_results() -> dict:
         sections.append(dict(id="parser", title="Prerequisite parser accuracy", source=src,
                              table=dict(columns=["Parser", "Split", "n", "Exact match % [95% CI]", "Relation F1 [95% CI]", "Leaf F1 [95% CI]", "Attribute accuracy"], rows=rows), notes=notes))
 
+    dp = R["degree_planner"]
+    if dp:
+        src, one, two = "reports/degree_planner.json", dp["groups"]["single"], dp["groups"]["double"]
+        headline.append(dict(label="Full majors with a complete four-year plan", value=f"{one['complete']} of {one['plans']}",
+                             sub=f"majors, general education, units and prerequisites; plans of any length for {n_(two['complete'])} of {n_(two['plans'])} random double majors", source=src))
+        names = [("single", "Every full major, four-year target"), ("double", "Random double majors"), ("partway", "Random students partway through"),
+                 ("refusals", "Students who refuse a quarter of the suggestions"), ("grades", "Every full major, higher past grades preferred")]
+        used = one["sources"]
+        sections.append(dict(id="degree", title="Full-degree planner", source=src, table=dict(columns=["Students", "Plans", "Complete"], rows=[[lab, n_(dp["groups"][k]["plans"]), n_(dp["groups"][k]["complete"])] for k, lab in names]),
+                             notes=["Every plan is re-checked by separate code for prerequisite order, offerings, unit caps, each major's requirements, general education and unit totals. It is not UCSB's degree audit.",
+                                    f"{one['advisor']} majors include a requirement whose sheet names no courses. The plan holds units for it and says to ask an advisor.",
+                                    f"{n_(used.get('assumed', 0))} of {n_(sum(used.values()))} placed courses are assumed to run because grade records do not show them. The planner labels each one."]))
+
     p = R["planner"]
     if p:
         src = "reports/planner.json"
         c, pa, gm = p["complete"], p["partial"], p.get("gpa_mode")
         tot_v, tot_m = c["valid"] + pa["valid"], c["majors"] + pa["majors"]
-        headline.append(dict(label="Majors with a rule-checked plan", value=f"{tot_v} of {tot_m}",
-                             sub=f"{c['valid']} of {c['majors']} fully parsed, {pa['valid']} of {pa['majors']} partially parsed (empty transcript, {p['max_units_per_quarter']} units/quarter max)", source=src))
+        headline.append(dict(label="Python API: majors with a rule-checked plan", value=f"{tot_v} of {tot_m}",
+                             sub=f"major courses only; {c['valid']} of {c['majors']} fully parsed, {pa['valid']} of {pa['majors']} partially parsed (empty transcript, {p['max_units_per_quarter']} units/quarter max)", source=src))
         rows = [["Fully parsed requirements", str(c["majors"]), str(c["valid"]), f"{c['valid_pct']:.1f}%"],
                 ["Partially parsed (only the parsed part is planned and checked)", str(pa["majors"]), str(pa["valid"]), f"{pa['valid_pct']:.1f}%"]]
-        notes = [f"Measured with the published {qlabel(p['start_quarter'])} schedule. The planner on this site uses offering predictions for every quarter, so its count can differ slightly.",
+        notes = [f"Measured with the published {qlabel(p['start_quarter'])} schedule. It covers major courses only. The planner on this site is the full-degree planner above.",
                  f"Plans start in {qlabel(p['start_quarter'])}. A separate rule-based checker (not UCSB's degree audit) re-checks prerequisite order, unit caps and requirement coverage for every plan.",
                  f"{p['plans_using_new_course_assumption']} of {tot_v} valid plans rely on the 'new catalog course is assumed offered' assumption and say so." if "plans_using_new_course_assumption" in p else ""]
         if gm:
             notes.append(f"GPA mode: {gm['valid_in_gpa_mode']} of {gm['majors_compared']} fully parsed majors keep a valid plan; {gm['plans_that_differ']} plans differ from the default. Where they differ, the forecast plan GPA changes by "
                          f"{gm['mean_expected_gpa_gain_where_different']:+.3f} on average at {gm['mean_extra_units_where_different']:+.2f} units and {gm['mean_extra_quarters_where_different']:+.2f} quarters. These are forecast GPAs, not realized grades.")
-        sections.append(dict(id="planner", title="Planner validity", source=src,
+        sections.append(dict(id="planner", title="Major-course planner (Python API)", source=src,
                              table=dict(columns=["Majors", "Count", "Valid plans", "% valid"], rows=rows), notes=[n for n in notes if n]))
 
     r = R["schedule_risk"]
@@ -349,7 +365,16 @@ def build_results() -> dict:
                 ["Cells hidden (fewer than %d students)" % gr["min_n_display"], f"{n_(gr['cells_hidden'])} of {n_(gr['rows'])}"],
                 ["Out-of-time MSE, raw vs empirical-Bayes shrunk", f"{v['mse_raw']:.4f} vs {v['mse_shrunk']:.4f} ({n_(v['pairs'])} pairs)"]]
         sections.append(dict(id="grades", title="Grade statistics quality", source=src, table=dict(columns=["Check", "Result"], rows=rows),
-                             notes=["Only course-level aggregates are published on this site."]))
+                             notes=[]))
+    ig = R["instructor_grades"]
+    if ig:
+        t = ig["test"]
+        sections.append(dict(id="instructors", title="Do instructor grade gaps last?", source="reports/instructor_grades.json", table=dict(columns=["Check", "Result"], rows=[
+            ["Instructor-course pairs tested, 2015 to 2021 against 2022 onward", n_(t["pairs"])],
+            ["Correlation between earlier and later gaps (95% CI)", f"{t['correlation']:.2f} [{t['correlation_ci95'][0]:.2f}, {t['correlation_ci95'][1]:.2f}]"],
+            ["Mean squared error, shrunk gap vs assuming none", f"{t['mse_shrunk_gap']:.4f} vs {t['mse_no_difference']:.4f}"],
+            ["Later gaps inside the range shown", f"{pct(t['range80_coverage'])} (the range was set for 80%)"]]),
+            notes=["A gap reflects grading and who enrolls, not teaching quality. Names are listed alphabetically on course pages."]))
     if pl:
         src = "reports/pipeline.json"
         rows = [["UCSB schedule classes ingested", n_(pl["api_stage"]["classes"])], ["UCSB schedule section rows", n_(pl["api_stage"]["section_rows"])],
@@ -403,15 +428,18 @@ def main(argv=None) -> int:
     d = API.D()
 
     data = planner_data(d)
+    sheets, people = degrees.build(), (out / "instructors.json").read_bytes()   # read before the old files are removed
     if out.exists():
         shutil.rmtree(out)
     size = dump(out / "planner.json", data)
+    dump(out / "degrees.json", sheets)
+    (out / "instructors.json").write_bytes(people)
     cinfo = export_courses(out, {c for c in d.known if c not in d.catalog and c in {x for t in d.trees.values() for x in course_ids(t)}})
     res = build_results()
     dump(out / "results.json", res)
 
     manifest = dict(generated_utc=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), first_quarter=data["quarters"][0], last_quarter=data["quarters"][-1],
-                    n_majors=sum(1 for m in data["majors"] if m["status"] != "failed"), courses=cinfo, planner_bytes=size, report_sources=res["sources"])
+                    n_majors=sum(any(s["kind"] == "ud" for s in m["sections"]) for m in sheets["majors"]), courses=cinfo, planner_bytes=size, report_sources=res["sources"])
     dump(out / "manifest.json", manifest)
     total = sum(f.stat().st_size for f in site.rglob("*") if f.is_file())
     nfiles = sum(1 for f in site.rglob("*") if f.is_file())

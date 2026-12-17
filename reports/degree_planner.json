@@ -1,0 +1,53 @@
+{
+ "majors": 113,
+ "groups": {
+  "single": {
+   "plans": 113,
+   "complete": 113,
+   "failures": [],
+   "within_four_years": 113,
+   "advisor": 16,
+   "sources": {
+    "model": 1712,
+    "history": 1828,
+    "assumed": 434
+   },
+   "units": {
+    "median": 180,
+    "max": 199
+   }
+  },
+  "double": {
+   "plans": 1000,
+   "complete": 1000,
+   "failures": [],
+   "max_shared": 8,
+   "over_200": 618
+  },
+  "partway": {
+   "plans": 1000,
+   "complete": 1000,
+   "failures": []
+  },
+  "refusals": {
+   "plans": 1000,
+   "complete": 1000,
+   "failures": []
+  },
+  "grades": {
+   "plans": 113,
+   "complete": 113,
+   "failures": []
+  }
+ },
+ "plan_ms": {
+  "median": 12.863865,
+  "p95": 34.71253
+ },
+ "catalog": {
+  "programs": 145,
+  "full": 113,
+  "pre_majors": 20,
+  "without_requirements": 12
+ }
+}

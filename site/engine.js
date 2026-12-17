@@ -381,6 +381,6 @@
       fragile: [...fragile].map(([k, v]) => { const [id, quarter] = k.split('|'); return {id, quarter, share: v / samples}; }).sort((a, b) => b.share - a.share).slice(0, 8)};
   }
 
-  const Engine = {load, Planner, validate, eligible, simulate, satisfied, checkRequirement, namedCourses, unitsOf, quarterIndex, indexToCode, round};
+  const Engine = {load, Planner, validate, eligible, simulate, satisfied, conditions, offered, checkRequirement, namedCourses, unitsOf, quarterIndex, indexToCode, round, rng, interpolate};
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine; else root.Engine = Engine;
 })(typeof self !== 'undefined' ? self : this);

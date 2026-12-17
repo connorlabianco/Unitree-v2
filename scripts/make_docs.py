@@ -22,6 +22,7 @@ def ci(a, d: int = 3) -> str:
 
 def model_card() -> str:
     o, g, pe, aa, sr, ms, ab = (j(k) for k in ("offering", "gpa_forecast", "prereq_eval", "annotator_agreement", "schedule_risk", "offering_multi_seed", "offering_ablation"))
+    ig = j("instructor_grades")["test"]
     t = o["test"]["hist_gbm_cal"]
     bname = o["strongest_baseline_on_validation"]
     b, top = o["test"][bname], t["reliability"][-1]
@@ -67,12 +68,18 @@ Intended users: UCSB students exploring course options. This is not an official 
 
 - **Task.** Chance that a plan finishes late because courses do not run, with fragile courses and backups.
 - **Backtest.** {n(c['eligible_pairs'])} replayed plans over {c['distinct_majors']} majors, {n(c['test_pairs'])} in the test period. Brier {rt['main']['brier']['value']:.3f} vs {rt['training_base_rate']['brier']['value']:.3f} for a constant base rate and {rt['history_rule_mc']['brier']['value']:.3f} for a simple history rule (difference {ci(pb['history_rule_mc']['ci95'])}).
-- **Limits.** Course availability only: no grades, waitlists or petitions, and not a chance of graduating. Only {c['test_starts']} overlapping test start quarters, with today's catalog applied to past quarters. The app labels it "{sr['label_plan_risk']}".
+- **Limits.** Course availability only: no grades, waitlists or petitions, and not a chance of graduating. Only {c['test_starts']} overlapping test start quarters, with today's catalog applied to past quarters. It is labelled "{sr['label_plan_risk']}". The web app's version for full-degree plans (`site/degree.js`) has not been backtested.
+
+## Instructor grade gaps (`scripts/instructor_grades.py`)
+
+- **Task.** How an instructor's average grades in a course compare with the other instructors who taught it, after removing campus-wide grade drift.
+- **Test.** Gaps from 2015 to 2021 against the same pairs from 2022 onward, {n(ig['pairs'])} pairs: correlation {ig['correlation']:.2f} {ci(ig['correlation_ci95'], 2)}. Change in mean squared error against assuming no gap: {ci(ig['mse_change_ci95'])}. Ranges meant to hold 80% of later gaps held {100 * ig['range80_coverage']:.0f}%.
+- **Limits.** Small groups are left out. A gap reflects grading and who enrolls, not teaching quality, so the app sorts names alphabetically and does not rank them.
 """
 
 
 def case_study() -> str:
-    o, p, pe, pl = j("offering"), j("pipeline"), j("prereq_eval"), j("planner")
+    o, p, pe, pl, dp = j("offering"), j("pipeline"), j("prereq_eval"), j("planner"), j("degree_planner")["groups"]
     lc = p["load_clean"]
     t, b = o["test"]["hist_gbm_cal"], o["test"][o["strongest_baseline_on_validation"]]
     h3 = next(r for r in pe if "held-out 3" in r["split"])
@@ -89,7 +96,7 @@ UCSB students plan around prerequisite chains, uncertain course offerings and un
 2. **Prerequisite parser.** A rule-based parser builds AND/OR trees, with {h3['exact_match_pct']:.1f}% exact match on held-out strings.
 3. **Offering model.** Calibrated gradient boosting with a time-based split: log loss {t['log_loss']:.3f} vs {b['log_loss']:.3f} for the best baseline.
 4. **GPA forecast.** Gradient boosting with conformal intervals, used to choose among interchangeable courses.
-5. **Planner.** Critical-path scheduling and a separate rule checker: valid plans for {c['valid']} of {c['majors']} fully parsed and {pa['valid']} of {pa['majors']} partially parsed majors.
+5. **Planner.** The web app plans whole degrees from official requirement sheets: complete four-year plans for {dp['single']['complete']} of {dp['single']['plans']} full majors, and complete plans of any length for {n(dp['double']['complete'])} of {n(dp['double']['plans'])} random double majors, each confirmed by a separate checker. The earlier major-course planner in Python covers {c['valid']} of {c['majors']} fully parsed and {pa['valid']} of {pa['majors']} partially parsed majors.
 6. **Schedule risk.** Monte Carlo simulation with replanning, backtested on past quarters.
 7. **Service.** FastAPI, Docker, CI and a web app that runs the planner in the browser.
 

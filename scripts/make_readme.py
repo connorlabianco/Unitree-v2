@@ -92,12 +92,14 @@ def results(coverage: list[dict]) -> str:
     h1 = g["horizons"]["1"]
     sel = h1["selection"]["requirement_pools"]["model"]
     h3 = next(r for r in pe if "held-out 3" in r["split"])
-    c, pa, rt = pl["complete"], pl["partial"], sr["test"]
+    c, pa, rt, dp = pl["complete"], pl["partial"], sr["test"], j("degree_planner")
+    one, two = dp["groups"]["single"], dp["groups"]["double"]
     rows = [
         ["Data pipeline", f"{cov['Courses in the current catalog']} catalog courses in {cov['Departments / subjects with at least one catalog course']} subjects, {cov['Grade records (course x instructor x quarter)']} grade records{f' and {sections} class sections' if sections else ''}, spanning {cov['Quarters with data'].replace(' (', ' quarters (')}"],
         ["Offering prediction", f"Log loss **{m['log_loss']:.3f}** vs {b['log_loss']:.3f} for the best baseline, ROC-AUC {m['auc']:.3f} vs {b['auc']:.3f}, calibration error {m['ece']:.3f} vs {b['ece']:.3f}, on {n(o['test_rows'])} held-out predictions"],
         ["Prerequisite parser", f"**{h3['exact_match_pct']:.1f}%** exact AND/OR tree match on {h3['n']} held-out strings (95% CI {h3['ci95']['exact_match_pct'][0]:.0f} to {h3['ci95']['exact_match_pct'][1]:.0f}), edge precision {h3['rel_precision']:.3f}, recall {h3['rel_recall']:.3f}; LLM-written labels"],
-        ["Planner", f"Plans that pass a rule-based checker for **{c['valid']} of {c['majors']}** fully parsed majors ({c['valid_pct']:.1f}%) and {pa['valid']} of {pa['majors']} partially parsed ones ({pa['valid_pct']:.1f}%)"],
+        ["Degree planner", f"Complete four-year plans (major, general education, {one['units']['median']:.0f}+ units, prerequisites) for **{one['complete']} of {one['plans']}** full majors, and complete plans of any length for {n(two['complete'])} of {n(two['plans'])} random double majors, each re-checked by separate code; {dp['plan_ms']['median']:.0f} ms median in the browser engine"],
+        ["Major-course planner (API)", f"Plans that pass a rule-based checker for **{c['valid']} of {c['majors']}** fully parsed majors ({c['valid_pct']:.1f}%) and {pa['valid']} of {pa['majors']} partially parsed ones ({pa['valid_pct']:.1f}%)"],
         ["GPA forecast", f"80% / 90% intervals cover {pct(h1['interval_coverage_test']['80'])} / {pct(h1['interval_coverage_test']['90'])} of held-out cases; choosing among interchangeable courses by forecast gains {sel['mean_gain']:+.3f} GPA over a random choice, 95% CI {ci(sel['ci95'])}"],
         ["Schedule risk", f"Brier {rt['main']['brier']['value']:.3f} vs {rt['training_base_rate']['brier']['value']:.3f} for a constant base rate, on {n(sr['counts']['test_pairs'])} replayed plans"],
         ["Service", f"Full Computer Science plan in {e['api_latency']['plan_cs_bs']['median_ms']} ms median, {e['api_latency']['plan_cs_bs']['p95_ms']} ms p95 (in-process, no network); {e['tests_collected']} automated tests"],
@@ -182,16 +184,37 @@ def gpa() -> str:
     return s
 
 
+def degree() -> str:
+    d = j("degree_planner")
+    g, cat = d["groups"], d["catalog"]
+    one, src = g["single"], g["single"]["sources"]
+    placed = sum(src.values())
+    names = [("single", "Every full major, four-year target"), ("double", "Random double majors"), ("partway", "Random students partway through, some with two majors"), ("refusals", "Students who refuse a quarter of the suggestions"), ("grades", "Every full major, higher past grades preferred")]
+    return ("The web app plans a whole degree: up to three majors, general education, 180 units (184 with a language course, or the engineering total), 60 upper-division units, the 8-unit limit on upper-division courses shared by two majors, electives and a target graduation quarter. Students can mark courses as taken, refuse a suggestion or swap it.\n\n"
+            + table(["Students", "Plans", "Complete"], [[lab, n(g[k]["plans"]), n(g[k]["complete"])] for k, lab in names])
+            + f"\nA plan is complete when a separate checker confirms prerequisite order, offerings, unit caps, every requirement of every major, general education and unit totals. The checker shares data and prerequisite logic with the planner, and is not UCSB's degree audit. Tests also damage plans on purpose to confirm it notices.\n\n"
+            f"The {cat['programs']} catalog programs are {cat['full']} full majors, {cat['pre_majors']} pre-majors and {cat['without_requirements']} College of Creative Studies majors without structured requirements. {one['advisor']} majors include at least one requirement whose sheet names no courses; the plan holds units for it and says to ask an advisor. "
+            f"Of {n(placed)} courses placed in the single-major plans, {pct(src['model'] / placed)} rest on the offering model, {pct(src['history'] / placed)} on a pattern in recent years, and {pct(src.get('assumed', 0) / placed)} are assumed to run because grade records do not show them. The app labels each one. Run `python scripts/check_degree_planner.py` to repeat this.\n")
+
+
+def instructors() -> str:
+    r = j("instructor_grades")
+    t, lim, pub = r["test"], r["limits"], r["published"]
+    return (f"Course pages show how each instructor's average grades compare with other instructors of the same course, for {n(pub['pairs'])} instructor-course pairs with at least {lim['min_students']} students over {lim['min_quarters']} quarters. Names are listed alphabetically, not ranked.\n\n"
+            f"Gaps from 2015 to 2021 were compared with the same pairs from 2022 onward ({n(t['pairs'])} pairs): correlation {t['correlation']:.2f} (95% CI {ci(t['correlation_ci95'], 2)}). The shrunk gap predicts later grades better than assuming no difference (mean squared error {t['mse_shrunk_gap']:.4f} vs {t['mse_no_difference']:.4f}, change {ci(t['mse_change_ci95'])}), and gaps of {t['same_direction']['min_gap']} or more kept their direction {pct(t['same_direction']['share'])} of the time. "
+            f"The ranges were set to hold 80% of later gaps on 2010 to 2019 data but held {pct(t['range80_coverage'])} in the test, and the app says so. A gap reflects grading and who enrolls, not teaching quality.\n")
+
+
 def planner() -> str:
     p = j("planner")
     c, pa, gm, bp = p["complete"], p["partial"], p["gpa_mode"], j("browser_planner")
-    return (f"Critical-path scheduling over prerequisite trees, unit caps and predicted offerings. Every plan (no completed courses, {p['max_units_per_quarter']} units per quarter, {qlabel(p['start_quarter'])} start) is re-checked for prerequisite order, unit caps and requirement coverage.\n\n"
+    return (f"The Python planner behind the API covers major courses only. It uses critical-path scheduling over prerequisite trees, unit caps and predicted offerings. Every plan (no completed courses, {p['max_units_per_quarter']} units per quarter, {qlabel(p['start_quarter'])} start) is re-checked for prerequisite order, unit caps and requirement coverage.\n\n"
             + table(["Majors", "Count", "Valid plans", "% valid"], [
                 ["Fully parsed requirements", str(c["majors"]), str(c["valid"]), f"{c['valid_pct']:.1f}%"],
                 ["Partially parsed (parsed part only)", str(pa["majors"]), str(pa["valid"]), f"{pa['valid_pct']:.1f}%"]])
             + f"\nAn optional GPA mode picks the option with the highest forecast GPA. {gm['valid_in_gpa_mode']} of {gm['majors_compared']} fully parsed majors keep a valid plan; where they differ, forecast plan GPA rises by {gm['mean_expected_gpa_gain_where_different']:.3f} at {gm['mean_extra_units_where_different']:+.1f} units on average.\n\n"
-            f"The live web app runs the same planner in JavaScript. It gave identical plans to the Python planner in {n(bp['plans_identical'])} of {n(bp['plans_compared'])} test cases with random completed courses, start quarters, unit limits and goals (`scripts/check_browser_planner.py`). "
-            f"It uses offering predictions instead of the published schedule, and finds a complete plan for {bp['fresh_start_valid']} of {bp['majors']} majors from scratch.\n")
+            f"`site/engine.js` is a JavaScript port that the degree planner builds on. It gave identical plans in {n(bp['plans_identical'])} of {n(bp['plans_compared'])} test cases with random completed courses, start quarters, unit limits and goals (`scripts/check_browser_planner.py`). "
+            f"The stricter sheet reader behind the degree planner is separate, so these counts are lower than the ones above.\n")
 
 
 def schedule_risk() -> str:
@@ -202,7 +225,7 @@ def schedule_risk() -> str:
     hr = pb["history_rule_mc"]["ci95"]
     return (f"A Monte Carlo simulator samples which courses run, replans when one does not, and estimates the chance that a plan finishes late. Backtested on {n(c['eligible_pairs'])} replayed plans over {c['distinct_majors']} majors ({n(c['test_pairs'])} in the test period).\n\n"
             + table(["Forecast of a late finish", "Test Brier (95% CI)", "ECE", "Shipped minus this (95% CI)"], rows)
-            + f"\nIt clearly beats a constant base rate{' but is tied with the simple history rule' if hr[0] < 0 < hr[1] else ''}, so the app labels it \"{r['label_plan_risk']}\". It covers course availability only, not a student's chance of graduating.\n")
+            + f"\nIt clearly beats a constant base rate{' but is tied with the simple history rule' if hr[0] < 0 < hr[1] else ''}, so it is labelled \"{r['label_plan_risk']}\". It covers course availability only, not a student's chance of graduating. The web app applies the same idea to full-degree plans; that version has not been backtested, and the app says so.\n")
 
 
 def freshness() -> str:
@@ -242,8 +265,8 @@ def engineering() -> str:
 def build(coverage: list[dict]) -> str:
     cov = table(["Measure", "Value"], [[r["measure"], r["value"]] for r in coverage])
     parts = [(ROOT / "docs/readme_head.md").read_text()]
-    for title, body in [("Data coverage", cov), ("Prerequisite parsing", prereq()), ("Offering prediction", offering()), ("GPA forecasting", gpa()), ("Grade statistics", grades()),
-                        ("Planner", planner()), ("Schedule risk", schedule_risk()), ("Data check", freshness()), ("Pipeline", pipeline()), ("Engineering", engineering())]:
+    for title, body in [("Data coverage", cov), ("Prerequisite parsing", prereq()), ("Offering prediction", offering()), ("GPA forecasting", gpa()), ("Grade statistics", grades()), ("Instructor grade gaps", instructors()),
+                        ("Full-degree planner", degree()), ("Major-course planner", planner()), ("Schedule risk", schedule_risk()), ("Data check", freshness()), ("Pipeline", pipeline()), ("Engineering", engineering())]:
         parts.append(f"## {title}\n\n{body}")
     parts.append((ROOT / "docs/readme_tail.md").read_text())
     txt = "\n\n".join(x.strip("\n") for x in parts) + "\n"

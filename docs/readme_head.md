@@ -1,6 +1,6 @@
 # UniTree v2
 
-A course-planning platform for UC Santa Barbara. Given a major and completed courses, it shows which courses you can take next, when they are likely to be offered, how they have been graded, and a quarter-by-quarter plan to graduation.
+A course-planning platform for UC Santa Barbara. Given one or more majors and the courses a student has taken, it plans the whole degree quarter by quarter: major requirements, general education, units and prerequisites. It also shows when courses are likely to run and how they have been graded.
 
 **Live demo:** https://unitree.clabianco.fyi
 
@@ -32,5 +32,5 @@ flowchart LR
 |---|---|
 | Data pipeline | Python, pandas, Postgres, SQL views |
 | Models and statistics | scikit-learn gradient boosting, isotonic calibration, conformal intervals, bootstrap, empirical Bayes |
-| Service | FastAPI, plus a web app in vanilla JavaScript that runs the planner in the browser |
+| Service | FastAPI, plus a web app in vanilla JavaScript that plans full degrees in the browser |
 | Operations | Docker, GitHub Actions (lint and tests) |

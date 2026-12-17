@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="UniTree plans your UCSB degree: pick a major, add the courses you have completed, and get what you can take next and a quarter-by-quarter plan.">
+<meta name="description" content="UniTree plans your whole UCSB degree: one or more majors, general education, units and prerequisites, quarter by quarter.">
 <title>UniTree v2: UCSB course planner</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
@@ -23,20 +23,23 @@
   </div>
 </header>
 <div class="wrap lead">
-  <p class="tag">Pick your UCSB major, add the courses you have completed, and see what you can take next and a quarter-by-quarter plan to finish.</p>
+  <p class="tag">Plan your whole UCSB degree: majors, general education and units, quarter by quarter.</p>
   <p class="banner" id="meta" aria-live="polite">Loading...</p>
 </div>
 <main id="main" class="wrap" tabindex="-1"><p class="muted">Loading...</p></main>
 <noscript><p class="wrap">UniTree needs JavaScript, because your plan is calculated in the browser.</p></noscript>
+<dialog id="card" aria-label="Course options"></dialog>
+<div id="toast" role="status" hidden></div>
 <footer class="foot">
   <div class="wrap">
-    <p><strong>Not affiliated with UCSB. Not advice: verify with the official catalog and your advisor.</strong> Class standing, consent and major restrictions are not checked, and course offerings are predictions.</p>
+    <p><strong>Not affiliated with UCSB. Not advice: verify with the official catalog and your advisor.</strong> Class standing and consent are not checked, and course offerings are predictions.</p>
     <p>Built on <a href="https://github.com/connorlabianco/UniTree">UniTree</a> by its original team (this is a rebuilt v2). <a href="https://github.com/connorlabianco/unitree-v2">Source code</a>.
        Data sources: the UCSB catalog and the UCSB Academic Curriculums API, and grade records published by the Daily Nexus.</p>
     <p class="muted" id="gen"></p>
   </div>
 </footer>
 <script src="engine.js"></script>
+<script src="degree.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

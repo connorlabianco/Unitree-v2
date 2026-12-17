@@ -10,7 +10,7 @@ UCSB students plan around prerequisite chains, uncertain course offerings and un
 2. **Prerequisite parser.** A rule-based parser builds AND/OR trees, with 89.0% exact match on held-out strings.
 3. **Offering model.** Calibrated gradient boosting with a time-based split: log loss 0.281 vs 0.342 for the best baseline.
 4. **GPA forecast.** Gradient boosting with conformal intervals, used to choose among interchangeable courses.
-5. **Planner.** Critical-path scheduling and a separate rule checker: valid plans for 29 of 35 fully parsed and 58 of 98 partially parsed majors.
+5. **Planner.** The web app plans whole degrees from official requirement sheets: complete four-year plans for 113 of 113 full majors, and complete plans of any length for 1,000 of 1,000 random double majors, each confirmed by a separate checker. The earlier major-course planner in Python covers 29 of 35 fully parsed and 58 of 98 partially parsed majors.
 6. **Schedule risk.** Monte Carlo simulation with replanning, backtested on past quarters.
 7. **Service.** FastAPI, Docker, CI and a web app that runs the planner in the browser.
 

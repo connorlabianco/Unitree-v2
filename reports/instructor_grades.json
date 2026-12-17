@@ -1,0 +1,47 @@
+{
+ "calibrated_on": "Winter 2010 to Fall 2019",
+ "tested_on": "gaps from 2015 to 2021 against 2022 onward",
+ "shrink": {
+  "2-3": 0.6096723129303228,
+  "4-6": 0.47957550345486244,
+  "7+": 0.7608641785248794
+ },
+ "range80_half_width": {
+  "2-3": 0.29451346507683906,
+  "4-6": 0.20301313402171497,
+  "7+": 0.16538541711763652
+ },
+ "test": {
+  "pairs": 1079,
+  "courses": 608,
+  "correlation": 0.4884188435173482,
+  "correlation_ci95": [
+   0.40835957529418654,
+   0.5630910306269876
+  ],
+  "mse_no_difference": 0.09349012468302767,
+  "mse_shrunk_gap": 0.0718811973880059,
+  "mse_change": -0.02160892729502177,
+  "mse_change_ci95": [
+   -0.0322826903583742,
+   -0.012885226464447631
+  ],
+  "range80_coverage": 0.6672845227062094,
+  "same_direction": {
+   "min_gap": 0.1,
+   "pairs": 466,
+   "share": 0.7360515021459227
+  }
+ },
+ "limits": {
+  "min_students": 50,
+  "min_quarters": 2,
+  "min_other_students": 50
+ },
+ "published": {
+  "pairs": 3235,
+  "courses": 1466,
+  "since": 2016,
+  "taught_since": 2022
+ }
+}

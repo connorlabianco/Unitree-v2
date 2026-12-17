@@ -33,7 +33,7 @@ def _keys(x):
 
 
 def test_index_and_assets_exist():
-    for n in ("index.html", "app.js", "engine.js", "worker.js", "style.css"):
+    for n in ("index.html", "app.js", "engine.js", "degree.js", "worker.js", "style.css"):
         assert (SITE / n).is_file()
     html = (SITE / "index.html").read_text()
     assert "https://" not in re.sub(r"https://github\.com/connorlabianco/(UniTree|unitree-v2)", "", html), "no external resources"
@@ -41,7 +41,7 @@ def test_index_and_assets_exist():
 
 
 def test_no_absolute_or_cdn_urls_in_code():
-    for n in ("app.js", "engine.js", "worker.js", "style.css"):
+    for n in ("app.js", "engine.js", "degree.js", "worker.js", "style.css"):
         t = (SITE / n).read_text()
         assert "http://" not in t and "https://" not in t
         assert not re.search(r"""fetch\(\s*['"`]/""", t)
@@ -55,13 +55,12 @@ def test_every_json_parses_and_is_clean():
         assert not any("instructor" in str(k).lower() for k in _keys(obj)), f"instructor-like key in {f}"
 
 
-def test_no_secrets_or_instructor_fields_anywhere():
+def test_no_secrets_or_section_level_instructors():
+    """Instructor names appear only in instructors.json, which holds public grade averages with small groups removed."""
     for f in _files():
         t = f.read_text(encoding="utf-8", errors="ignore")
         assert "api_key" not in t.lower(), f
         assert not re.search(r'"instructor[_a-z]*"\s*:', t, re.I), f
-        if f.suffix in (".js", ".html", ".css"):
-            assert "instructor" not in t.lower(), f
 
 
 def test_total_size_under_limit():

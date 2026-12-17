@@ -1,12 +1,12 @@
 'use strict';
 /* Runs the schedule-risk simulation off the main thread so the page stays responsive. */
-importScripts('engine.js');
+importScripts('engine.js', 'degree.js');
 let data = null;
 self.onmessage = async (e) => {
-  const {majorId, completed, options} = e.data;
   try {
-    data = data || Engine.load(await (await fetch('data/planner.json')).json());
-    const result = Engine.simulate(data, majorId, new Set(completed), {...options, onProgress: (p) => self.postMessage({progress: p})});
+    const get = async (f) => (await fetch(`data/${f}.json`)).json();
+    data = data || Degree.load(Engine.load(await get('planner')), await get('degrees'));
+    const result = Degree.simulate(data, e.data.profile, {samples: e.data.samples, onProgress: (p) => self.postMessage({progress: p})});
     self.postMessage({result});
   } catch (err) {
     self.postMessage({error: err.message});

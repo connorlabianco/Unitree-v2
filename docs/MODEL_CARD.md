@@ -32,4 +32,10 @@ Intended users: UCSB students exploring course options. This is not an official 
 
 - **Task.** Chance that a plan finishes late because courses do not run, with fragile courses and backups.
 - **Backtest.** 1,688 replayed plans over 89 majors, 850 in the test period. Brier 0.133 vs 0.212 for a constant base rate and 0.144 for a simple history rule (difference [-0.029, +0.009]).
-- **Limits.** Course availability only: no grades, waitlists or petitions, and not a chance of graduating. Only 8 overlapping test start quarters, with today's catalog applied to past quarters. The app labels it "simulation, not validated".
+- **Limits.** Course availability only: no grades, waitlists or petitions, and not a chance of graduating. Only 8 overlapping test start quarters, with today's catalog applied to past quarters. It is labelled "simulation, not validated". The web app's version for full-degree plans (`site/degree.js`) has not been backtested.
+
+## Instructor grade gaps (`scripts/instructor_grades.py`)
+
+- **Task.** How an instructor's average grades in a course compare with the other instructors who taught it, after removing campus-wide grade drift.
+- **Test.** Gaps from 2015 to 2021 against the same pairs from 2022 onward, 1,079 pairs: correlation 0.49 [+0.41, +0.56]. Change in mean squared error against assuming no gap: [-0.032, -0.013]. Ranges meant to hold 80% of later gaps held 67%.
+- **Limits.** Small groups are left out. A gap reflects grading and who enrolls, not teaching quality, so the app sorts names alphabetically and does not rank them.

@@ -4,16 +4,16 @@
  "note": "in-process timings on a shared 2-core container, warm cache, no network",
  "code": {
   "python_package": {
-   "files": 33,
-   "nonblank_lines": 4208
+   "files": 35,
+   "nonblank_lines": 4640
   },
   "scripts": {
-   "files": 18,
-   "nonblank_lines": 2144
+   "files": 20,
+   "nonblank_lines": 2341
   },
   "tests": {
-   "files": 15,
-   "nonblank_lines": 866
+   "files": 16,
+   "nonblank_lines": 969
   },
   "frontend": {
    "files": 3,
@@ -24,7 +24,7 @@
    "nonblank_lines": 169
   }
  },
- "tests_collected": 106,
+ "tests_collected": 114,
  "database": {
   "size_mb": 278.6,
   "tables": 16,
