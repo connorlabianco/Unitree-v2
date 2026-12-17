@@ -1,0 +1,299 @@
+{
+ "note": "Both label sets are LLM-written (different models, second one blind to the first); neither is human-verified.",
+ "annotator_exact_agreement_pct": 96.0,
+ "annotator_exact_agreement_ci95": [
+  92.0,
+  99.0
+ ],
+ "annotator_leaf_f1": 0.99,
+ "annotator_relation_f1": 0.996,
+ "annotator_attr_accuracy": 0.995,
+ "parser_vs_annotator_A": {
+  "n": 100,
+  "exact_match_pct": 89.0,
+  "ci95": {
+   "exact_match_pct": [
+    82.0,
+    95.0
+   ],
+   "rel_f1": [
+    0.867,
+    0.996
+   ],
+   "leaf_f1": [
+    0.942,
+    0.994
+   ]
+  },
+  "rel_f1": 0.962,
+  "leaf_f1": 0.973,
+  "attr_accuracy": 0.978
+ },
+ "parser_vs_annotator_B": {
+  "n": 100,
+  "exact_match_pct": 89.0,
+  "ci95": {
+   "exact_match_pct": [
+    83.0,
+    95.0
+   ],
+   "rel_f1": [
+    0.876,
+    0.998
+   ],
+   "leaf_f1": [
+    0.936,
+    0.992
+   ]
+  },
+  "rel_f1": 0.967,
+  "leaf_f1": 0.969,
+  "attr_accuracy": 0.983
+ },
+ "parser_vs_consensus_subset": {
+  "n": 96,
+  "exact_match_pct": 90.6,
+  "ci95": {
+   "exact_match_pct": [
+    84.375,
+    95.833
+   ],
+   "rel_f1": [
+    0.865,
+    0.998
+   ],
+   "leaf_f1": [
+    0.941,
+    0.995
+   ]
+  },
+  "rel_f1": 0.965,
+  "leaf_f1": 0.975,
+  "attr_accuracy": 0.982
+ },
+ "n_strings_where_annotators_agree": 96,
+ "disagreements": [
+  {
+   "id": 15,
+   "text": "Students must have had successfully completed MS 131, 132, and MS 133, and three quarters of MS 22 prior to attending this course. Students must meet US Army Officer contracted Qualification and Documentation Requirements.",
+   "A": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MS 131",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MS 132",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MS 133",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "three quarters of MS 22"
+     },
+     {
+      "other": "US Army Officer contracted Qualification and Documentation Requirements"
+     }
+    ]
+   },
+   "B": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MS 131",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MS 132",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MS 133",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MS 22",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "army officer contract qualification requirements"
+     }
+    ]
+   }
+  },
+  {
+   "id": 28,
+   "text": "MCDB 1A, EEMB 2 and MCDB 1B, and EEMB 3; concurrent enrollment in EEMB 144 or 142B; Completion of all listed prerequisites with a grade of C- or better.",
+   "A": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MCDB 1A",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "EEMB 2",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MCDB 1B",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "EEMB 3",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "EEMB 144",
+        "min_grade": null,
+        "concurrent": true,
+        "or_equivalent": false
+       },
+       {
+        "course": "EEMB 142B",
+        "min_grade": null,
+        "concurrent": true,
+        "or_equivalent": false
+       }
+      ]
+     }
+    ]
+   },
+   "B": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MCDB 1A",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "EEMB 2",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MCDB 1B",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "EEMB 3",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "EEMB 144",
+        "min_grade": "C-",
+        "concurrent": true,
+        "or_equivalent": false
+       },
+       {
+        "course": "EEMB 142B",
+        "min_grade": "C-",
+        "concurrent": true,
+        "or_equivalent": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 59,
+   "text": "Film Studies 46 or sophomore standing.",
+   "A": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "FAMST 46",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "sophomore standing"
+     }
+    ]
+   },
+   "B": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "FLMST 46",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "sophomore standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 68,
+   "text": "Students must: (1) have taken 4 letter graded units of CMPSC 196, (2) have consent of instructor",
+   "A": {
+    "op": "AND",
+    "args": [
+     {
+      "other": "4 letter graded units of CMPSC 196"
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   },
+   "B": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "CMPSC 196",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "sample_size": 100,
+ "seed": 11,
+ "catalog_as_of": "2099-12-31",
+ "live_catalog": {
+  "n": 62,
+  "identical": 62,
+  "different": 0,
+  "unavailable": 38,
+  "examples": []
+ },
+ "ucsbplat": {
+  "n": 45,
+  "same_course_set": 40,
+  "same_structure": 40,
+  "unavailable": 55,
+  "examples": [
+   {
+    "course": "MCDB 126AL",
+    "ours": "('OR', ('MCDB 126', 'MCDB 126A'))",
+    "ucsbplat": "'MCDB 126'",
+    "text": "mcdb 126 (may be taken concurrently) with a minimum grade of c; or mcdb 126a with a minimum grade of c"
+   },
+   {
+    "course": "ENGL 147MC",
+    "ours": "('OR', ('ENGL 10', 'WRIT 2', 'WRIT 50'))",
+    "ucsbplat": "'WRIT 2'",
+    "text": "writing 2 or 50 or 109aa-zz or english 10 or upper-division standing"
+   },
+   {
+    "course": "ENGL 150",
+    "ours": "('OR', ('ENGL 10', 'WRIT 109', 'WRIT 2', 'WRIT 50'))",
+    "ucsbplat": "('OR', ('ENGL 10', 'WRIT 2', 'WRIT 50'))",
+    "text": "writing 2 or 50 or 109 or english 10 or upper-division standing"
+   },
+   {
+    "course": "GEOG 131",
+    "ours": "('OR', ('GEOG 3', 'GEOG 3A', 'GEOG 3B', 'GEOG 4'))",
+    "ucsbplat": "('OR', ('GEOG 3', 'GEOG 4'))",
+    "text": "geography 3 or 3a or 3b or 4; or consent of instructor"
+   },
+   {
+    "course": "ECON 101",
+    "ours": "('AND', (('OR', ('ECON 100A', 'ECON 10A')), ('OR', ('ECON 5', 'PSTAT 109', 'PSTAT 120A'))))",
+    "ucsbplat": "('AND', ('ECON 10A', ('OR', ('ECON 5', 'PSTAT 120A'))))",
+    "text": "economics 10a or 100a; and, economics 5 or pstat 109 or pstat 120a"
+   }
+  ]
+ }
+}

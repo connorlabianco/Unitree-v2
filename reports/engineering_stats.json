@@ -1,0 +1,103 @@
+{
+ "python": "3.13.18",
+ "cpu_count": 2,
+ "note": "in-process timings on a shared 2-core container, warm cache, no network",
+ "code": {
+  "python_package": {
+   "files": 33,
+   "nonblank_lines": 4208
+  },
+  "scripts": {
+   "files": 17,
+   "nonblank_lines": 2114
+  },
+  "tests": {
+   "files": 15,
+   "nonblank_lines": 892
+  },
+  "frontend": {
+   "files": 3,
+   "nonblank_lines": 236
+  },
+  "sql": {
+   "files": 2,
+   "nonblank_lines": 169
+  }
+ },
+ "tests_collected": 107,
+ "database": {
+  "size_mb": 278.6,
+  "tables": 16,
+  "views": 9,
+  "offering_probs_rows": 1760508
+ },
+ "api_latency": {
+  "health": {
+   "n": 30,
+   "median_ms": 0.7,
+   "p95_ms": 1.0,
+   "max_ms": 1.6
+  },
+  "majors": {
+   "n": 30,
+   "median_ms": 1.2,
+   "p95_ms": 1.5,
+   "max_ms": 1.5
+  },
+  "course_search": {
+   "n": 30,
+   "median_ms": 16.1,
+   "p95_ms": 18.6,
+   "max_ms": 18.7
+  },
+  "course_detail": {
+   "n": 30,
+   "median_ms": 116.6,
+   "p95_ms": 135.4,
+   "max_ms": 144.8
+  },
+  "plan_cs_bs": {
+   "n": 30,
+   "median_ms": 4.5,
+   "p95_ms": 7.1,
+   "max_ms": 8.8
+  },
+  "plan_cs_bs_gpa_mode": {
+   "n": 30,
+   "median_ms": 4.6,
+   "p95_ms": 5.7,
+   "max_ms": 5.8
+  },
+  "eligible": {
+   "n": 30,
+   "median_ms": 3.6,
+   "p95_ms": 5.2,
+   "max_ms": 5.3
+  },
+  "schedule_risk_300_scenarios_first_call": {
+   "n": 1,
+   "median_ms": 23.6
+  },
+  "schedule_risk_cached": {
+   "n": 8,
+   "median_ms": 12.2,
+   "p95_ms": 12.6,
+   "max_ms": 12.6
+  }
+ },
+ "planner_load_data_s": 0.99,
+ "planner_generate_ms": {
+  "majors": 87,
+  "median": 0.63,
+  "p95": 5.16,
+  "max": 19.96
+ },
+ "runtimes_s": {
+  "offering_full_backtest": 314.0,
+  "schedule_risk_backtest": 543.5,
+  "api_stage": 117.81,
+  "grade_stats": 87.59,
+  "gpa_forecast": 889.19,
+  "load_clean": 5.03
+ }
+}

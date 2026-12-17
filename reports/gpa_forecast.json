@@ -1,0 +1,336 @@
+{
+ "windows": {
+  "test": [
+   "20254",
+   "20261",
+   "20262",
+   "20263"
+  ],
+  "validation": [
+   "20244",
+   "20251",
+   "20252",
+   "20253"
+  ],
+  "train_targets_through": "20243"
+ },
+ "definition": "enrollment-weighted mean GPA of a course in a quarter, from history ending h quarters earlier; course-level, not per student",
+ "n_courses": 9365,
+ "n_course_quarters": 68554,
+ "horizons": {
+  "1": {
+   "n_train": 42558,
+   "n_validation": 3214,
+   "n_test": 3103,
+   "n_test_courses": 2224,
+   "test_weighted_target_sd": 0.4012,
+   "validation_mae": {
+    "last_offering": 0.2337,
+    "subject_mean": 0.2572,
+    "course_mean": 0.2534,
+    "shrunk": 0.1861,
+    "model": 0.1823
+   },
+   "shrunk_setting": "sh_4_10",
+   "chosen": "model",
+   "best_baseline": "shrunk",
+   "test": {
+    "last_offering": {
+     "mae": 0.222,
+     "rmse": 0.307
+    },
+    "subject_mean": {
+     "mae": 0.2361,
+     "rmse": 0.3056
+    },
+    "course_mean": {
+     "mae": 0.232,
+     "rmse": 0.3064
+    },
+    "shrunk": {
+     "mae": 0.1738,
+     "rmse": 0.2354
+    },
+    "model": {
+     "mae": 0.1726,
+     "rmse": 0.2332
+    }
+   },
+   "model_minus_best_baseline_mae_ci95": [
+    -0.0044,
+    0.0018
+   ],
+   "interval_coverage_test": {
+    "nominal": "80% / 90%",
+    "80": 0.807,
+    "90": 0.908
+   },
+   "interval_halfwidth_by_size": {
+    "0.8": {
+     "0": 0.2290783447595226,
+     "1": 0.28508944726176777,
+     "2": 0.33883805767276076,
+     "3": 0.30785859848781116
+    },
+    "0.9": {
+     "0": 0.3520839538972932,
+     "1": 0.3808353798911446,
+     "2": 0.4513767180369208,
+     "3": 0.43250088961125505
+    }
+   },
+   "selection": {
+    "requirement_pools": {
+     "n_cells": 405,
+     "n_pools": 163,
+     "mean_pool_size": 6.2,
+     "mean_oracle_gain": 0.3242,
+     "model": {
+      "mean_gain": 0.1758,
+      "ci95": [
+       0.1488,
+       0.2059
+      ],
+      "capture_of_oracle": 0.542,
+      "predicted_minus_realized_of_chosen": 0.04
+     },
+     "shrunk": {
+      "mean_gain": 0.1686,
+      "ci95": [
+       0.1395,
+       0.1961
+      ],
+      "capture_of_oracle": 0.52,
+      "predicted_minus_realized_of_chosen": 0.0428
+     },
+     "last_offering": {
+      "mean_gain": 0.1546,
+      "ci95": [
+       0.1227,
+       0.1846
+      ],
+      "capture_of_oracle": 0.477,
+      "predicted_minus_realized_of_chosen": 0.1592
+     },
+     "subject_mean": {
+      "mean_gain": 0.0609,
+      "ci95": [
+       0.032,
+       0.093
+      ],
+      "capture_of_oracle": 0.188,
+      "predicted_minus_realized_of_chosen": 0.009
+     },
+     "model_minus_shrunk": {
+      "mean_gain_diff": 0.0072,
+      "ci95": [
+       -0.0133,
+       0.025
+      ]
+     }
+    },
+    "subject_level_pools": {
+     "n_cells": 224,
+     "n_pools": 79,
+     "mean_pool_size": 10.5,
+     "mean_oracle_gain": 0.275,
+     "model": {
+      "mean_gain": 0.1747,
+      "ci95": [
+       0.1462,
+       0.2038
+      ],
+      "capture_of_oracle": 0.635,
+      "predicted_minus_realized_of_chosen": 0.016
+     },
+     "shrunk": {
+      "mean_gain": 0.1672,
+      "ci95": [
+       0.139,
+       0.1961
+      ],
+      "capture_of_oracle": 0.608,
+      "predicted_minus_realized_of_chosen": -0.0012
+     },
+     "last_offering": {
+      "mean_gain": 0.1585,
+      "ci95": [
+       0.1311,
+       0.1854
+      ],
+      "capture_of_oracle": 0.576,
+      "predicted_minus_realized_of_chosen": 0.1132
+     },
+     "model_minus_shrunk": {
+      "mean_gain_diff": 0.0075,
+      "ci95": [
+       -0.001,
+       0.0165
+      ]
+     }
+    }
+   }
+  },
+  "4": {
+   "n_train": 39446,
+   "n_validation": 3175,
+   "n_test": 3073,
+   "n_test_courses": 2203,
+   "test_weighted_target_sd": 0.4012,
+   "validation_mae": {
+    "last_offering": 0.2063,
+    "subject_mean": 0.2619,
+    "course_mean": 0.2579,
+    "shrunk": 0.1899,
+    "model": 0.1887
+   },
+   "shrunk_setting": "sh_4_10",
+   "chosen": "model",
+   "best_baseline": "shrunk",
+   "test": {
+    "last_offering": {
+     "mae": 0.1997,
+     "rmse": 0.2875
+    },
+    "subject_mean": {
+     "mae": 0.2398,
+     "rmse": 0.3085
+    },
+    "course_mean": {
+     "mae": 0.2372,
+     "rmse": 0.3133
+    },
+    "shrunk": {
+     "mae": 0.1794,
+     "rmse": 0.2429
+    },
+    "model": {
+     "mae": 0.1744,
+     "rmse": 0.2366
+    }
+   },
+   "model_minus_best_baseline_mae_ci95": [
+    -0.0087,
+    -0.0015
+   ],
+   "interval_coverage_test": {
+    "nominal": "80% / 90%",
+    "80": 0.808,
+    "90": 0.908
+   },
+   "interval_halfwidth_by_size": {
+    "0.8": {
+     "0": 0.22583572299939075,
+     "1": 0.2882908326303726,
+     "2": 0.3352058558620335,
+     "3": 0.32601100141632744
+    },
+    "0.9": {
+     "0": 0.34160434340352896,
+     "1": 0.4044556201628411,
+     "2": 0.45059928791082143,
+     "3": 0.45612220569945183
+    }
+   },
+   "selection": {
+    "requirement_pools": {
+     "n_cells": 402,
+     "n_pools": 161,
+     "mean_pool_size": 6.2,
+     "mean_oracle_gain": 0.3239,
+     "model": {
+      "mean_gain": 0.1741,
+      "ci95": [
+       0.146,
+       0.2012
+      ],
+      "capture_of_oracle": 0.538,
+      "predicted_minus_realized_of_chosen": 0.0472
+     },
+     "shrunk": {
+      "mean_gain": 0.165,
+      "ci95": [
+       0.1405,
+       0.192
+      ],
+      "capture_of_oracle": 0.509,
+      "predicted_minus_realized_of_chosen": 0.053
+     },
+     "last_offering": {
+      "mean_gain": 0.1747,
+      "ci95": [
+       0.1434,
+       0.2039
+      ],
+      "capture_of_oracle": 0.539,
+      "predicted_minus_realized_of_chosen": 0.142
+     },
+     "subject_mean": {
+      "mean_gain": 0.046,
+      "ci95": [
+       0.013,
+       0.0791
+      ],
+      "capture_of_oracle": 0.142,
+      "predicted_minus_realized_of_chosen": 0.0191
+     },
+     "model_minus_shrunk": {
+      "mean_gain_diff": 0.0092,
+      "ci95": [
+       -0.0018,
+       0.0219
+      ]
+     }
+    },
+    "subject_level_pools": {
+     "n_cells": 220,
+     "n_pools": 78,
+     "mean_pool_size": 10.5,
+     "mean_oracle_gain": 0.2766,
+     "model": {
+      "mean_gain": 0.1775,
+      "ci95": [
+       0.149,
+       0.2049
+      ],
+      "capture_of_oracle": 0.642,
+      "predicted_minus_realized_of_chosen": 0.0164
+     },
+     "shrunk": {
+      "mean_gain": 0.1664,
+      "ci95": [
+       0.1412,
+       0.1915
+      ],
+      "capture_of_oracle": 0.602,
+      "predicted_minus_realized_of_chosen": 0.009
+     },
+     "last_offering": {
+      "mean_gain": 0.1652,
+      "ci95": [
+       0.1373,
+       0.1912
+      ],
+      "capture_of_oracle": 0.597,
+      "predicted_minus_realized_of_chosen": 0.1124
+     },
+     "model_minus_shrunk": {
+      "mean_gain_diff": 0.0111,
+      "ci95": [
+       0.0017,
+       0.0208
+      ]
+     }
+    }
+   }
+  }
+ },
+ "caveats": [
+  "Course-level averages from aggregated grade counts; no student-level data, so nothing here predicts an individual's GPA.",
+  "A course's mean GPA reflects both grading and who enrolls; it is not a measure of difficulty or workload.",
+  "Pools are proxies for interchangeable choices: courses in the same pool ran in the same quarter but differ in content.",
+  "Daily Nexus data only includes classes with at least 5 letter-graded students; targets need at least 10."
+ ],
+ "forecasts_written": 4223,
+ "forecast_method": "model"
+}

@@ -1,0 +1,602 @@
+[
+ {
+  "id": 0,
+  "course_id": "RUSS 121",
+  "text": "Russian 6 or equivalent; and upper-division standing.",
+  "tree": null
+ },
+ {
+  "id": 1,
+  "course_id": "PER 158F",
+  "text": "Persian 158E or instructor approval.",
+  "tree": null
+ },
+ {
+  "id": 2,
+  "course_id": "FR 151D",
+  "text": "One course from French 101A-B-C, or equivalent (may be taken concurrently with instructor's approval).",
+  "tree": null
+ },
+ {
+  "id": 3,
+  "course_id": "HIST 224B",
+  "text": "History 224A",
+  "tree": null
+ },
+ {
+  "id": 4,
+  "course_id": "DANCE 47F",
+  "text": "Dance 47C.",
+  "tree": null
+ },
+ {
+  "id": 5,
+  "course_id": "POL S 280A",
+  "text": "Political Science 230 or equivalent.",
+  "tree": null
+ },
+ {
+  "id": 6,
+  "course_id": "SOC 202",
+  "text": "Sociology 103 and 104.",
+  "tree": null
+ },
+ {
+  "id": 7,
+  "course_id": "ME 237",
+  "text": "ECE 236 or ME 236.",
+  "tree": null
+ },
+ {
+  "id": 8,
+  "course_id": "CLASS 195A",
+  "text": "Must have been in residence as a Classics major for at least one full quarter.Must have a grade point average of 3.6 or better in the major.Approval of the department's chair.",
+  "tree": null
+ },
+ {
+  "id": 9,
+  "course_id": "ARB 10F",
+  "text": "Arabic 10E.",
+  "tree": null
+ },
+ {
+  "id": 10,
+  "course_id": "MARINCS 105",
+  "text": "MARINCS 100A",
+  "tree": null
+ },
+ {
+  "id": 11,
+  "course_id": "MATRL 135",
+  "text": "Physics 6C or 7D or 25 with a minimum grade of C-",
+  "tree": null
+ },
+ {
+  "id": 12,
+  "course_id": "PORT 6",
+  "text": "Portuguese 5 with a grade of P, or a grade of C or higher.",
+  "tree": null
+ },
+ {
+  "id": 13,
+  "course_id": "GEOG 155",
+  "text": "Geography 5 or Global Studies 1 or 2 or Environmental Studies 1 or 2 or 3.",
+  "tree": null
+ },
+ {
+  "id": 14,
+  "course_id": "EARTH 117",
+  "text": "Earth 1 or 2 or Geography 3B.",
+  "tree": null
+ },
+ {
+  "id": 15,
+  "course_id": "MS 190",
+  "text": "Students must have had successfully completed MS 131, 132, and MS 133, and three quarters of MS 22 prior to attending this course. Students must meet US Army Officer contracted Qualification and Documentation Requirements.",
+  "tree": null
+ },
+ {
+  "id": 16,
+  "course_id": "GREEK 3",
+  "text": "Greek 2 with a grade of C or better.",
+  "tree": null
+ },
+ {
+  "id": 17,
+  "course_id": "MCDB 11",
+  "text": "Concurrent enrollment in Chemistry 1A or Chemistry 2A.",
+  "tree": null
+ },
+ {
+  "id": 18,
+  "course_id": "SHS 120",
+  "text": "Speech and Hearing Sciences 50 and Linguistics 20A.",
+  "tree": null
+ },
+ {
+  "id": 19,
+  "course_id": "CHIN 133",
+  "text": "CHIN 101A or B or consent of the instructor",
+  "tree": null
+ },
+ {
+  "id": 20,
+  "course_id": "RG ST 159P",
+  "text": "Religious Studies 159F or instructor approval",
+  "tree": null
+ },
+ {
+  "id": 21,
+  "course_id": "PHIL 100A",
+  "text": "One prior course in philosophy; or, Philosphy 3 (may be taken concurrently)",
+  "tree": null
+ },
+ {
+  "id": 22,
+  "course_id": "IQB 207",
+  "text": "Undergraduate biochemistry course (e.g, MCDB 108).",
+  "tree": null
+ },
+ {
+  "id": 23,
+  "course_id": "ENGL 180",
+  "text": "Writing 2 or 50 or equivalents.",
+  "tree": null
+ },
+ {
+  "id": 24,
+  "course_id": "ECON 10A",
+  "text": "Economics 1 and 2; Mathematics 34A-B, 2A-B, or 3A-B.",
+  "tree": null
+ },
+ {
+  "id": 25,
+  "course_id": "PHYS 104",
+  "text": "Physics 103 with a grade of C- or better.",
+  "tree": null
+ },
+ {
+  "id": 26,
+  "course_id": "CMPSC 176B",
+  "text": "Computer Science 176A.",
+  "tree": null
+ },
+ {
+  "id": 27,
+  "course_id": "FEMST 99",
+  "text": "One 1-4 unit Feminist Studies lower division course; consent of instructor and department chair.",
+  "tree": null
+ },
+ {
+  "id": 28,
+  "course_id": "EEMB 144L",
+  "text": "MCDB 1A, EEMB 2 and MCDB 1B, and EEMB 3; concurrent enrollment in EEMB 144 or 142B; Completion of all listed prerequisites with a grade of C- or better.",
+  "tree": null
+ },
+ {
+  "id": 29,
+  "course_id": "ESM 254",
+  "text": "ESM 201, 203, and 202 (may be concurrent).",
+  "tree": null
+ },
+ {
+  "id": 30,
+  "course_id": "MUS 20B",
+  "text": "Music 11. Placement by audition the first day of class.",
+  "tree": null
+ },
+ {
+  "id": 31,
+  "course_id": "CH ST 162A",
+  "text": "Chicano Studies 1A or 1B or 1C; two upper division courses in Chicana and Chicano Studies; consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 32,
+  "course_id": "BL ST 1H",
+  "text": "Concurrent enrollment in Black Studies 1; consent of the instructor.",
+  "tree": null
+ },
+ {
+  "id": 33,
+  "course_id": "LATIN 100",
+  "text": "Latin 3 with a grade of C or better.",
+  "tree": null
+ },
+ {
+  "id": 34,
+  "course_id": "ART 189A",
+  "text": "Art 7D and Instructor Approval.",
+  "tree": null
+ },
+ {
+  "id": 35,
+  "course_id": "MATH 122A",
+  "text": "Math 6A and 8 each with a minimum grade of C.",
+  "tree": null
+ },
+ {
+  "id": 36,
+  "course_id": "LING 159",
+  "text": "Must have taken one of the following courses: LING 130, 131, 132, 136, OR have consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 37,
+  "course_id": "JAPAN 183",
+  "text": "Japanese 181.",
+  "tree": null
+ },
+ {
+  "id": 38,
+  "course_id": "AS AM 197",
+  "text": "Open to students who 1) have attained upper-division standing, 2) have at least a 3.0 grade-point average for the preceding three quarters, 3) have completed at least two upper-division course in Asian American Studies.",
+  "tree": null
+ },
+ {
+  "id": 39,
+  "course_id": "ENV S 117",
+  "text": "Environmental Studies 40 (may be taken concurrently) and upper-division standing.",
+  "tree": null
+ },
+ {
+  "id": 40,
+  "course_id": "ANTH 182",
+  "text": "Anthropology 3 or 3SS or 100.",
+  "tree": null
+ },
+ {
+  "id": 41,
+  "course_id": "CNCSP 274E",
+  "text": "Enrollment in school psychology credential program; CNCSP 250 with a minimum grade of B.",
+  "tree": null
+ },
+ {
+  "id": 42,
+  "course_id": "ED 217B",
+  "text": "ED 217A or consent of instructor",
+  "tree": null
+ },
+ {
+  "id": 43,
+  "course_id": "PSY 129L",
+  "text": "PSY 129 or 110A or 130 or 110B or 131 or 132; open to Psychological & Brain Sciences, Biopsychology, and Interdisciplinary Studies majors only",
+  "tree": null
+ },
+ {
+  "id": 44,
+  "course_id": "KOR 2",
+  "text": "Korean 1.",
+  "tree": null
+ },
+ {
+  "id": 45,
+  "course_id": "GER 4",
+  "text": "Grade of P or grade of C or better in German 3. Not open for credit to students who have completed more advanced work in German.",
+  "tree": null
+ },
+ {
+  "id": 46,
+  "course_id": "BIOE 243",
+  "text": "General chemistry (CHEM 1A-C or equivalent), organic chemistry (CHEM 109A or equivalent), and introductory biology (MCDB 1A or equivalent), and, for undergraduates, consent of the instructor.",
+  "tree": null
+ },
+ {
+  "id": 47,
+  "course_id": "ITAL 144AX",
+  "text": "Italian 6 or equivalent.Note: ITAL 144XX is the \"in translation (in English) version of this super course.",
+  "tree": null
+ },
+ {
+  "id": 48,
+  "course_id": "CHEM 109CH",
+  "text": "Chemistry 109B with a minimum grade of B+ or Chemistry 109BH with a minimum grade of B.",
+  "tree": null
+ },
+ {
+  "id": 49,
+  "course_id": "HEB 6",
+  "text": "Hebrew 5 or equivalent.",
+  "tree": null
+ },
+ {
+  "id": 50,
+  "course_id": "THTR 110D",
+  "text": "Theater 110C.",
+  "tree": null
+ },
+ {
+  "id": 51,
+  "course_id": "GLOBL 196C",
+  "text": "Completion of GLOBL 196A and GLOBL 196B and consent of instructor (students who have not completed GLOBL 196A and 196B may be granted permission to enroll on a case-by-case basis); Student needs to be actively preparing to attend an EAP (Education Abroad Program) for a portion of the year following the 3-part research seminar series (GLOBL 196A, B, and C). More information about the course and program can be found at https://global.ucsb.edu/undergrad/abroad.",
+  "tree": null
+ },
+ {
+  "id": 52,
+  "course_id": "PSTAT 191",
+  "text": "PSTAT 190; Upper-division standing; and consent of the instructor. Minimum GPA 3.0. May not be applied towards major requirements.",
+  "tree": null
+ },
+ {
+  "id": 53,
+  "course_id": "PHYS CS 33",
+  "text": "Physics CS 31 and 32; consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 54,
+  "course_id": "LAIS 154R",
+  "text": "History 8 or 9 or 151A or 151B or 151C or 154LB or LAIS 100 or 101 and upper division standing.",
+  "tree": null
+ },
+ {
+  "id": 55,
+  "course_id": "FAMST 103",
+  "text": "Film and Media Studies 46; and, Film and Media Studies 104, or 106A-B; and consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 56,
+  "course_id": "WRIT 107WC",
+  "text": "Writ 2 or Writ 2E or Writ 2LK or Exam: AP 36 >=4 or Exam: AP 37 >=4 or Exam: WAIV AW >= 1 or Exam: IB BL >= 6 or Exam: IB E >= 6; upper division standing",
+  "tree": null
+ },
+ {
+  "id": 57,
+  "course_id": "SPAN 183LT",
+  "text": "Spanish 102L or Spanish 30 (may be taken concurrently).",
+  "tree": null
+ },
+ {
+  "id": 58,
+  "course_id": "CH E 124",
+  "text": "Chemical Engineering 120A-B-C; or, Mechanical Engineering 151A-B and Mechanical Engineering 152A.",
+  "tree": null
+ },
+ {
+  "id": 59,
+  "course_id": "ARTHI 136V",
+  "text": "Film Studies 46 or sophomore standing.",
+  "tree": null
+ },
+ {
+  "id": 60,
+  "course_id": "ECE 188B",
+  "text": "ECE 188A with a minimum grade of C-.",
+  "tree": null
+ },
+ {
+  "id": 61,
+  "course_id": "C LIT 115",
+  "text": "English 10 or Writing 50 or upper-division standing.",
+  "tree": null
+ },
+ {
+  "id": 62,
+  "course_id": "CH E 128",
+  "text": "Chemical Engineering 10, and 110A-B; open to Engineering majors only.",
+  "tree": null
+ },
+ {
+  "id": 63,
+  "course_id": "THTR 151B",
+  "text": "Theater 15C and 188S; concurrent enrollment in Theater 110B and 111B. Consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 64,
+  "course_id": "AS AM 2H",
+  "text": "Concurrent enrollment in AS AM 2; consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 65,
+  "course_id": "HIST 124R",
+  "text": "History 124A or 124B or upper division standing.",
+  "tree": null
+ },
+ {
+  "id": 66,
+  "course_id": "FR 197",
+  "text": "3 upper division courses in French, including one course from the 104 series and one course from the 101 series.",
+  "tree": null
+ },
+ {
+  "id": 67,
+  "course_id": "FEMST 163",
+  "text": "Feminist Studies 80",
+  "tree": null
+ },
+ {
+  "id": 68,
+  "course_id": "CMPSC 196B",
+  "text": "Students must: (1) have taken 4 letter graded units of CMPSC 196, (2) have consent of instructor",
+  "tree": null
+ },
+ {
+  "id": 69,
+  "course_id": "MATRL 267",
+  "text": "Materials 162A-B or ECE 162A-B.",
+  "tree": null
+ },
+ {
+  "id": 70,
+  "course_id": "WRIT 2E",
+  "text": "Satisfaction of the Entry Level Writing requirement or Linguistics 12; freshmen only; open to ECE, Chemical Engineering, Mechanical Engineering, and Computer Engineering majors only.",
+  "tree": null
+ },
+ {
+  "id": 71,
+  "course_id": "MUS 231T",
+  "text": "Music 231 (may be taken concurrently) and consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 72,
+  "course_id": "CNCSP 267",
+  "text": "CNCSP 226 OR CNCSP 227",
+  "tree": null
+ },
+ {
+  "id": 73,
+  "course_id": "PER 58C",
+  "text": "PER 58B or Instructor Approval",
+  "tree": null
+ },
+ {
+  "id": 74,
+  "course_id": "MARINCS 161",
+  "text": "MARINCS 10 and consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 75,
+  "course_id": "IQB 215",
+  "text": "Undergraduate course in Physical Chemistry (e.g, Chem 113A-B-C).",
+  "tree": null
+ },
+ {
+  "id": 76,
+  "course_id": "ME 105",
+  "text": "ME 151B, ME 152A, ME 103; and MATRL 101 or MATRL 100C.",
+  "tree": null
+ },
+ {
+  "id": 77,
+  "course_id": "ITAL 20XH",
+  "text": "Concurrent enrollment in Italian 20X; honors students only; consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 78,
+  "course_id": "POL S 297",
+  "text": "Political Science 205 or equivalent.",
+  "tree": null
+ },
+ {
+  "id": 79,
+  "course_id": "ARB 148A",
+  "text": "Arabic 10F.",
+  "tree": null
+ },
+ {
+  "id": 80,
+  "course_id": "RG ST 30C",
+  "text": "Religious Studies 30B.",
+  "tree": null
+ },
+ {
+  "id": 81,
+  "course_id": "LING 3C",
+  "text": "Open to students who have a Linguistics 3C placement; or Linguistics 3B with a minimum grade of C.",
+  "tree": null
+ },
+ {
+  "id": 82,
+  "course_id": "ED 257B",
+  "text": "Graduate Standing and Ed 257A.",
+  "tree": null
+ },
+ {
+  "id": 83,
+  "course_id": "ESM 246",
+  "text": "ESM 206",
+  "tree": null
+ },
+ {
+  "id": 84,
+  "course_id": "PSTAT 100",
+  "text": "PSTAT 120A; CS 9 or CS 16; and Math 4A, all with letter grade C or better.",
+  "tree": null
+ },
+ {
+  "id": 85,
+  "course_id": "CHEM 112L",
+  "text": "Chemistry 125L and Chemistry 142C (may be taken concurrently).",
+  "tree": null
+ },
+ {
+  "id": 86,
+  "course_id": "LAIS 154LB",
+  "text": "History 2A or 2B or 2C or 4A or 4B or 4C or 8 or 151A or 151B or 151C or 151FQ or 151I or 151R or 154DR or 154LA or 154Q or LAIS 100 or LAIS 101 or upper-division standing.",
+  "tree": null
+ },
+ {
+  "id": 87,
+  "course_id": "MATH 137B",
+  "text": "Math 108A and 137A, each with a minimum grade of C.",
+  "tree": null
+ },
+ {
+  "id": 88,
+  "course_id": "FAMST 119ML",
+  "text": "Film and Media Studies 46, or upper-division standing or consent of instructor.",
+  "tree": null
+ },
+ {
+  "id": 89,
+  "course_id": "ART 117",
+  "text": "Art 18; 1A or 7B or Upper Division or Instructor Approval",
+  "tree": null
+ },
+ {
+  "id": 90,
+  "course_id": "ECE 183",
+  "text": "Physics 105A or Physics 103; or ME 163 or upper-division standing in ECE.",
+  "tree": null
+ },
+ {
+  "id": 91,
+  "course_id": "EEMB 142AL",
+  "text": "Concurrent enrollment in EEMB 142A.",
+  "tree": null
+ },
+ {
+  "id": 92,
+  "course_id": "KOR 182B",
+  "text": "History 80 or Upper Division Standing",
+  "tree": null
+ },
+ {
+  "id": 93,
+  "course_id": "JAPAN 199",
+  "text": "Upper-division standing; completion of 2 upper-division courses in Japanese; at least one of those two courses taken with instructor for Japan 199; GPA for those two courses 3.5 or higher",
+  "tree": null
+ },
+ {
+  "id": 94,
+  "course_id": "GEOG 210C",
+  "text": "Geography 210B.",
+  "tree": null
+ },
+ {
+  "id": 95,
+  "course_id": "PHYS CS 15B",
+  "text": "Physics CS 15A; consent of instructor; Creative Studies and CCS Physics majors only.",
+  "tree": null
+ },
+ {
+  "id": 96,
+  "course_id": "PHIL 108",
+  "text": "One prior course from Philosophy 100B-C-D-E; or, two upper-division philosophy courses.",
+  "tree": null
+ },
+ {
+  "id": 97,
+  "course_id": "RUSS 4",
+  "text": "Russian 3 or equivalent.",
+  "tree": null
+ },
+ {
+  "id": 98,
+  "course_id": "ANTH 148A",
+  "text": "Anthropology 2 or 5.",
+  "tree": null
+ },
+ {
+  "id": 99,
+  "course_id": "SOC 125P",
+  "text": "Required completion of SOC 1.",
+  "tree": null
+ }
+]

@@ -1,0 +1,54 @@
+[
+ {
+  "measure": "Departments / subjects with at least one catalog course",
+  "value": "148"
+ },
+ {
+  "measure": "Courses in the current catalog",
+  "value": "13,350"
+ },
+ {
+  "measure": "Courses incl. those seen only in grade records",
+  "value": "15,448"
+ },
+ {
+  "measure": "Quarters with data",
+  "value": "70 (Fall 2009 to Winter 2027)"
+ },
+ {
+  "measure": "Grade records (course x instructor x quarter)",
+  "value": "106,226"
+ },
+ {
+  "measure": "Class sections (UCSB API)",
+  "value": "70,720"
+ },
+ {
+  "measure": "Instructors",
+  "value": "8,207"
+ },
+ {
+  "measure": "Course-quarter offerings",
+  "value": "95,193"
+ },
+ {
+  "measure": "Majors / programs parsed",
+  "value": "145"
+ },
+ {
+  "measure": "Prerequisite strings parsed",
+  "value": "9,926"
+ },
+ {
+  "measure": "Grade rows whose course ID matches the catalog",
+  "value": "90.0% (95,605 of 106,226)"
+ },
+ {
+  "measure": "Distinct grade-record courses found in the catalog",
+  "value": "80.6% (8,594 of 10,658)"
+ },
+ {
+  "measure": "API course-quarters whose course ID matches the catalog",
+  "value": "97.5% (23,245 of 23,852)"
+ }
+]

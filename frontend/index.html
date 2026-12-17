@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniTree: UCSB course planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><h1><span class="uni">Uni</span><span class="tree">Tree</span></h1></header>
+<div class="sub">Pick a major, tell us what you've finished, see what's next and a plan to graduation.</div>
+<main>
+  <section class="panel" id="controls">
+    <h2>Your progress</h2>
+    <label for="major">Major</label>
+    <select id="major"></select>
+    <label for="addCourse">Completed courses</label>
+    <div class="suggest"><input id="addCourse" placeholder="type e.g. CMPSC 32, then pick" autocomplete="off"><ul id="sugg" hidden></ul></div>
+    <div class="chips" id="done"></div>
+    <label for="units">Max units per quarter: <span id="unitsVal">18</span></label>
+    <input type="range" id="units" min="8" max="22" value="18">
+    <label for="quarter">Starting quarter</label>
+    <select id="quarter"><option value="20271">Winter 2027</option><option value="20272">Spring 2027</option><option value="20274">Fall 2027</option></select>
+    <button id="btnPlan">Generate plan</button>
+    <label for="objective">Plan for</label>
+    <select id="objective"><option value="fewest">Fewest extra courses</option><option value="gpa">Highest expected GPA</option></select>
+    <button id="btnNext" class="secondary">What can I take next quarter?</button>
+    <p class="muted" id="status"></p>
+  </section>
+  <section>
+    <div class="panel" id="result"><h2>Results</h2><p class="muted">Choose a major and click a button. Click any course code to see its prerequisite graph, offering history and grade context.</p></div>
+    <div class="panel" id="detail" style="margin-top:20px" hidden></div>
+  </section>
+</main>
+<footer>Built on <a href="https://github.com/connorlabianco/UniTree">UniTree</a> by its original team. Data: UCSB Academic Curriculums API, UCSB catalog, Daily Nexus grade data. Not an official advising tool.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

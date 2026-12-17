@@ -1,0 +1,2441 @@
+{
+ "metadata": {
+  "label_source": "silver (LLM-written, not human)",
+  "labeller": "LLM, from the text alone",
+  "seed": 20261217,
+  "n": 100,
+  "sampling": "scripts/sample_gold.py --n 100 --seed 20261217, round-robin over subjects, excluding all strings in data/silver_prereqs.json, data/silver_prereqs_heldout.json, data/silver_prereqs_heldout2.json and the todo files data/gold_prereqs_todo.json, data/heldout2_todo.json, data/test_prereqs_todo.json",
+  "written_before_parser_run": "written before the parser was run on these strings; parser code frozen at the sha256 of unitree/prereq/rules.py (3384095692494e2dbc1c41ba7ac823abb99318a75f1cadb6fdb689d52b5299e4); labels never edited afterwards",
+  "rules_py_sha256": "3384095692494e2dbc1c41ba7ac823abb99318a75f1cadb6fdb689d52b5299e4",
+  "protocol": "labels written from text only; file saved and hashed; parser scored exactly once; no tuning, no label or parser edits afterwards (disagreements are listed as future work)",
+  "ambiguous_labels": {
+   "54": "'A or B or ... or LAIS 101 and upper division standing' read as (any course) AND standing"
+  },
+  "created_utc": "2026-12-16T22:02:35+00:00"
+ },
+ "items": [
+  {
+   "id": 0,
+   "course_id": "RUSS 121",
+   "text": "Russian 6 or equivalent; and upper-division standing.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "RUSS 6",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": true
+     },
+     {
+      "other": "upper-division standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 1,
+   "course_id": "PER 158F",
+   "text": "Persian 158E or instructor approval.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "PER 158E",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "course_id": "FR 151D",
+   "text": "One course from French 101A-B-C, or equivalent (may be taken concurrently with instructor's approval).",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "FR 101A",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": true
+     },
+     {
+      "course": "FR 101B",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": true
+     },
+     {
+      "course": "FR 101C",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": true
+     }
+    ]
+   }
+  },
+  {
+   "id": 3,
+   "course_id": "HIST 224B",
+   "text": "History 224A",
+   "tree": {
+    "course": "HIST 224A",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 4,
+   "course_id": "DANCE 47F",
+   "text": "Dance 47C.",
+   "tree": {
+    "course": "DANCE 47C",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 5,
+   "course_id": "POL S 280A",
+   "text": "Political Science 230 or equivalent.",
+   "tree": {
+    "course": "POL S 230",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": true
+   }
+  },
+  {
+   "id": 6,
+   "course_id": "SOC 202",
+   "text": "Sociology 103 and 104.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "SOC 103",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "SOC 104",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 7,
+   "course_id": "ME 237",
+   "text": "ECE 236 or ME 236.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "ECE 236",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ME 236",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 8,
+   "course_id": "CLASS 195A",
+   "text": "Must have been in residence as a Classics major for at least one full quarter.Must have a grade point average of 3.6 or better in the major.Approval of the department's chair.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "other": "residence as a Classics major for at least one full quarter"
+     },
+     {
+      "other": "grade point average of 3.6 or better in the major"
+     },
+     {
+      "other": "approval of the department chair"
+     }
+    ]
+   }
+  },
+  {
+   "id": 9,
+   "course_id": "ARB 10F",
+   "text": "Arabic 10E.",
+   "tree": {
+    "course": "ARB 10E",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 10,
+   "course_id": "MARINCS 105",
+   "text": "MARINCS 100A",
+   "tree": {
+    "course": "MARINCS 100A",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 11,
+   "course_id": "MATRL 135",
+   "text": "Physics 6C or 7D or 25 with a minimum grade of C-",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "PHYS 6C",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "PHYS 7D",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "PHYS 25",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 12,
+   "course_id": "PORT 6",
+   "text": "Portuguese 5 with a grade of P, or a grade of C or higher.",
+   "tree": {
+    "course": "PORT 5",
+    "min_grade": "C",
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 13,
+   "course_id": "GEOG 155",
+   "text": "Geography 5 or Global Studies 1 or 2 or Environmental Studies 1 or 2 or 3.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "GEOG 5",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "GLOBL 1",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "GLOBL 2",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ENV S 1",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ENV S 2",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ENV S 3",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 14,
+   "course_id": "EARTH 117",
+   "text": "Earth 1 or 2 or Geography 3B.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "EARTH 1",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "EARTH 2",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "GEOG 3B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 15,
+   "course_id": "MS 190",
+   "text": "Students must have had successfully completed MS 131, 132, and MS 133, and three quarters of MS 22 prior to attending this course. Students must meet US Army Officer contracted Qualification and Documentation Requirements.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MS 131",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MS 132",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MS 133",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "three quarters of MS 22"
+     },
+     {
+      "other": "US Army Officer contracted Qualification and Documentation Requirements"
+     }
+    ]
+   }
+  },
+  {
+   "id": 16,
+   "course_id": "GREEK 3",
+   "text": "Greek 2 with a grade of C or better.",
+   "tree": {
+    "course": "GREEK 2",
+    "min_grade": "C",
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 17,
+   "course_id": "MCDB 11",
+   "text": "Concurrent enrollment in Chemistry 1A or Chemistry 2A.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "CHEM 1A",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "course": "CHEM 2A",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 18,
+   "course_id": "SHS 120",
+   "text": "Speech and Hearing Sciences 50 and Linguistics 20A.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "SHS 50",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "LING 20A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 19,
+   "course_id": "CHIN 133",
+   "text": "CHIN 101A or B or consent of the instructor",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "CHIN 101A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "CHIN 101B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 20,
+   "course_id": "RG ST 159P",
+   "text": "Religious Studies 159F or instructor approval",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "RG ST 159F",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 21,
+   "course_id": "PHIL 100A",
+   "text": "One prior course in philosophy; or, Philosphy 3 (may be taken concurrently)",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "other": "one prior course in philosophy"
+     },
+     {
+      "course": "PHIL 3",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 22,
+   "course_id": "IQB 207",
+   "text": "Undergraduate biochemistry course (e.g, MCDB 108).",
+   "tree": {
+    "other": "undergraduate biochemistry course"
+   }
+  },
+  {
+   "id": 23,
+   "course_id": "ENGL 180",
+   "text": "Writing 2 or 50 or equivalents.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "WRIT 2",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": true
+     },
+     {
+      "course": "WRIT 50",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": true
+     }
+    ]
+   }
+  },
+  {
+   "id": 24,
+   "course_id": "ECON 10A",
+   "text": "Economics 1 and 2; Mathematics 34A-B, 2A-B, or 3A-B.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "ECON 1",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ECON 2",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "op": "OR",
+      "args": [
+       {
+        "op": "AND",
+        "args": [
+         {
+          "course": "MATH 34A",
+          "min_grade": null,
+          "concurrent": false,
+          "or_equivalent": false
+         },
+         {
+          "course": "MATH 34B",
+          "min_grade": null,
+          "concurrent": false,
+          "or_equivalent": false
+         }
+        ]
+       },
+       {
+        "op": "AND",
+        "args": [
+         {
+          "course": "MATH 2A",
+          "min_grade": null,
+          "concurrent": false,
+          "or_equivalent": false
+         },
+         {
+          "course": "MATH 2B",
+          "min_grade": null,
+          "concurrent": false,
+          "or_equivalent": false
+         }
+        ]
+       },
+       {
+        "op": "AND",
+        "args": [
+         {
+          "course": "MATH 3A",
+          "min_grade": null,
+          "concurrent": false,
+          "or_equivalent": false
+         },
+         {
+          "course": "MATH 3B",
+          "min_grade": null,
+          "concurrent": false,
+          "or_equivalent": false
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 25,
+   "course_id": "PHYS 104",
+   "text": "Physics 103 with a grade of C- or better.",
+   "tree": {
+    "course": "PHYS 103",
+    "min_grade": "C-",
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 26,
+   "course_id": "CMPSC 176B",
+   "text": "Computer Science 176A.",
+   "tree": {
+    "course": "CMPSC 176A",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 27,
+   "course_id": "FEMST 99",
+   "text": "One 1-4 unit Feminist Studies lower division course; consent of instructor and department chair.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "other": "one 1-4 unit Feminist Studies lower division course"
+     },
+     {
+      "other": "consent of instructor and department chair"
+     }
+    ]
+   }
+  },
+  {
+   "id": 28,
+   "course_id": "EEMB 144L",
+   "text": "MCDB 1A, EEMB 2 and MCDB 1B, and EEMB 3; concurrent enrollment in EEMB 144 or 142B; Completion of all listed prerequisites with a grade of C- or better.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MCDB 1A",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "EEMB 2",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MCDB 1B",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "EEMB 3",
+      "min_grade": "C-",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "EEMB 144",
+        "min_grade": null,
+        "concurrent": true,
+        "or_equivalent": false
+       },
+       {
+        "course": "EEMB 142B",
+        "min_grade": null,
+        "concurrent": true,
+        "or_equivalent": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 29,
+   "course_id": "ESM 254",
+   "text": "ESM 201, 203, and 202 (may be concurrent).",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "ESM 201",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "course": "ESM 203",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "course": "ESM 202",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 30,
+   "course_id": "MUS 20B",
+   "text": "Music 11. Placement by audition the first day of class.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MUS 11",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "placement by audition"
+     }
+    ]
+   }
+  },
+  {
+   "id": 31,
+   "course_id": "CH ST 162A",
+   "text": "Chicano Studies 1A or 1B or 1C; two upper division courses in Chicana and Chicano Studies; consent of instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "CH ST 1A",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "CH ST 1B",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "CH ST 1C",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     },
+     {
+      "other": "two upper division courses in Chicana and Chicano Studies"
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 32,
+   "course_id": "BL ST 1H",
+   "text": "Concurrent enrollment in Black Studies 1; consent of the instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "BL ST 1",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 33,
+   "course_id": "LATIN 100",
+   "text": "Latin 3 with a grade of C or better.",
+   "tree": {
+    "course": "LATIN 3",
+    "min_grade": "C",
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 34,
+   "course_id": "ART 189A",
+   "text": "Art 7D and Instructor Approval.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "ART 7D",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 35,
+   "course_id": "MATH 122A",
+   "text": "Math 6A and 8 each with a minimum grade of C.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MATH 6A",
+      "min_grade": "C",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MATH 8",
+      "min_grade": "C",
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 36,
+   "course_id": "LING 159",
+   "text": "Must have taken one of the following courses: LING 130, 131, 132, 136, OR have consent of instructor.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "LING 130",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "LING 131",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "LING 132",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "LING 136",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 37,
+   "course_id": "JAPAN 183",
+   "text": "Japanese 181.",
+   "tree": {
+    "course": "JAPAN 181",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 38,
+   "course_id": "AS AM 197",
+   "text": "Open to students who 1) have attained upper-division standing, 2) have at least a 3.0 grade-point average for the preceding three quarters, 3) have completed at least two upper-division course in Asian American Studies.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "other": "upper-division standing"
+     },
+     {
+      "other": "at least a 3.0 grade-point average for the preceding three quarters"
+     },
+     {
+      "other": "completed at least two upper-division courses in Asian American Studies"
+     }
+    ]
+   }
+  },
+  {
+   "id": 39,
+   "course_id": "ENV S 117",
+   "text": "Environmental Studies 40 (may be taken concurrently) and upper-division standing.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "ENV S 40",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "other": "upper-division standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 40,
+   "course_id": "ANTH 182",
+   "text": "Anthropology 3 or 3SS or 100.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "ANTH 3",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ANTH 3SS",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ANTH 100",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 41,
+   "course_id": "CNCSP 274E",
+   "text": "Enrollment in school psychology credential program; CNCSP 250 with a minimum grade of B.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "other": "enrollment in school psychology credential program"
+     },
+     {
+      "course": "CNCSP 250",
+      "min_grade": "B",
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 42,
+   "course_id": "ED 217B",
+   "text": "ED 217A or consent of instructor",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "ED 217A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 43,
+   "course_id": "PSY 129L",
+   "text": "PSY 129 or 110A or 130 or 110B or 131 or 132; open to Psychological & Brain Sciences, Biopsychology, and Interdisciplinary Studies majors only",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "PSY 129",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "PSY 110A",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "PSY 130",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "PSY 110B",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "PSY 131",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "PSY 132",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     },
+     {
+      "other": "major restriction"
+     }
+    ]
+   }
+  },
+  {
+   "id": 44,
+   "course_id": "KOR 2",
+   "text": "Korean 1.",
+   "tree": {
+    "course": "KOR 1",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 45,
+   "course_id": "GER 4",
+   "text": "Grade of P or grade of C or better in German 3. Not open for credit to students who have completed more advanced work in German.",
+   "tree": {
+    "course": "GER 3",
+    "min_grade": "C",
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 46,
+   "course_id": "BIOE 243",
+   "text": "General chemistry (CHEM 1A-C or equivalent), organic chemistry (CHEM 109A or equivalent), and introductory biology (MCDB 1A or equivalent), and, for undergraduates, consent of the instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "CHEM 1A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": true
+     },
+     {
+      "course": "CHEM 1B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": true
+     },
+     {
+      "course": "CHEM 1C",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": true
+     },
+     {
+      "course": "CHEM 109A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": true
+     },
+     {
+      "course": "MCDB 1A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": true
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 47,
+   "course_id": "ITAL 144AX",
+   "text": "Italian 6 or equivalent.Note: ITAL 144XX is the \"in translation (in English) version of this super course.",
+   "tree": {
+    "course": "ITAL 6",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": true
+   }
+  },
+  {
+   "id": 48,
+   "course_id": "CHEM 109CH",
+   "text": "Chemistry 109B with a minimum grade of B+ or Chemistry 109BH with a minimum grade of B.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "CHEM 109B",
+      "min_grade": "B+",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "CHEM 109BH",
+      "min_grade": "B",
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 49,
+   "course_id": "HEB 6",
+   "text": "Hebrew 5 or equivalent.",
+   "tree": {
+    "course": "HEB 5",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": true
+   }
+  },
+  {
+   "id": 50,
+   "course_id": "THTR 110D",
+   "text": "Theater 110C.",
+   "tree": {
+    "course": "THTR 110C",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 51,
+   "course_id": "GLOBL 196C",
+   "text": "Completion of GLOBL 196A and GLOBL 196B and consent of instructor (students who have not completed GLOBL 196A and 196B may be granted permission to enroll on a case-by-case basis); Student needs to be actively preparing to attend an EAP (Education Abroad Program) for a portion of the year following the 3-part research seminar series (GLOBL 196A, B, and C). More information about the course and program can be found at https://global.ucsb.edu/undergrad/abroad.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "GLOBL 196A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "GLOBL 196B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     },
+     {
+      "other": "actively preparing to attend an EAP (Education Abroad Program)"
+     }
+    ]
+   }
+  },
+  {
+   "id": 52,
+   "course_id": "PSTAT 191",
+   "text": "PSTAT 190; Upper-division standing; and consent of the instructor. Minimum GPA 3.0. May not be applied towards major requirements.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "PSTAT 190",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "upper-division standing"
+     },
+     {
+      "other": "consent of instructor"
+     },
+     {
+      "other": "minimum GPA 3.0"
+     }
+    ]
+   }
+  },
+  {
+   "id": 53,
+   "course_id": "PHYS CS 33",
+   "text": "Physics CS 31 and 32; consent of instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "PHYS CS 31",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "PHYS CS 32",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 54,
+   "course_id": "LAIS 154R",
+   "text": "History 8 or 9 or 151A or 151B or 151C or 154LB or LAIS 100 or 101 and upper division standing.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "HIST 8",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "HIST 9",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "HIST 151A",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "HIST 151B",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "HIST 151C",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "HIST 154LB",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "LAIS 100",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "LAIS 101",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     },
+     {
+      "other": "upper-division standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 55,
+   "course_id": "FAMST 103",
+   "text": "Film and Media Studies 46; and, Film and Media Studies 104, or 106A-B; and consent of instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "FAMST 46",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "FAMST 104",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "op": "AND",
+        "args": [
+         {
+          "course": "FAMST 106A",
+          "min_grade": null,
+          "concurrent": false,
+          "or_equivalent": false
+         },
+         {
+          "course": "FAMST 106B",
+          "min_grade": null,
+          "concurrent": false,
+          "or_equivalent": false
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 56,
+   "course_id": "WRIT 107WC",
+   "text": "Writ 2 or Writ 2E or Writ 2LK or Exam: AP 36 >=4 or Exam: AP 37 >=4 or Exam: WAIV AW >= 1 or Exam: IB BL >= 6 or Exam: IB E >= 6; upper division standing",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "WRIT 2",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "WRIT 2E",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "WRIT 2LK",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "other": "AP 36 >=4"
+       },
+       {
+        "other": "AP 37 >=4"
+       },
+       {
+        "other": "WAIV AW >=1"
+       },
+       {
+        "other": "IB BL >=6"
+       },
+       {
+        "other": "IB E >=6"
+       }
+      ]
+     },
+     {
+      "other": "upper-division standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 57,
+   "course_id": "SPAN 183LT",
+   "text": "Spanish 102L or Spanish 30 (may be taken concurrently).",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "SPAN 102L",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "course": "SPAN 30",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 58,
+   "course_id": "CH E 124",
+   "text": "Chemical Engineering 120A-B-C; or, Mechanical Engineering 151A-B and Mechanical Engineering 152A.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "op": "AND",
+      "args": [
+       {
+        "course": "CH E 120A",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "CH E 120B",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "CH E 120C",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     },
+     {
+      "op": "AND",
+      "args": [
+       {
+        "course": "ME 151A",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "ME 151B",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "ME 152A",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 59,
+   "course_id": "ARTHI 136V",
+   "text": "Film Studies 46 or sophomore standing.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "FAMST 46",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "sophomore standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 60,
+   "course_id": "ECE 188B",
+   "text": "ECE 188A with a minimum grade of C-.",
+   "tree": {
+    "course": "ECE 188A",
+    "min_grade": "C-",
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 61,
+   "course_id": "C LIT 115",
+   "text": "English 10 or Writing 50 or upper-division standing.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "ENGL 10",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "WRIT 50",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "upper-division standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 62,
+   "course_id": "CH E 128",
+   "text": "Chemical Engineering 10, and 110A-B; open to Engineering majors only.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "CH E 10",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "CH E 110A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "CH E 110B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "major restriction"
+     }
+    ]
+   }
+  },
+  {
+   "id": 63,
+   "course_id": "THTR 151B",
+   "text": "Theater 15C and 188S; concurrent enrollment in Theater 110B and 111B. Consent of instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "THTR 15C",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "THTR 188S",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "THTR 110B",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "course": "THTR 111B",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 64,
+   "course_id": "AS AM 2H",
+   "text": "Concurrent enrollment in AS AM 2; consent of instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "AS AM 2",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 65,
+   "course_id": "HIST 124R",
+   "text": "History 124A or 124B or upper division standing.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "HIST 124A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 124B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "upper-division standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 66,
+   "course_id": "FR 197",
+   "text": "3 upper division courses in French, including one course from the 104 series and one course from the 101 series.",
+   "tree": {
+    "other": "3 upper division courses in French, including one course from the 104 series and one course from the 101 series"
+   }
+  },
+  {
+   "id": 67,
+   "course_id": "FEMST 163",
+   "text": "Feminist Studies 80",
+   "tree": {
+    "course": "FEMST 80",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 68,
+   "course_id": "CMPSC 196B",
+   "text": "Students must: (1) have taken 4 letter graded units of CMPSC 196, (2) have consent of instructor",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "other": "4 letter graded units of CMPSC 196"
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 69,
+   "course_id": "MATRL 267",
+   "text": "Materials 162A-B or ECE 162A-B.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "op": "AND",
+      "args": [
+       {
+        "course": "MATRL 162A",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "MATRL 162B",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     },
+     {
+      "op": "AND",
+      "args": [
+       {
+        "course": "ECE 162A",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "ECE 162B",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 70,
+   "course_id": "WRIT 2E",
+   "text": "Satisfaction of the Entry Level Writing requirement or Linguistics 12; freshmen only; open to ECE, Chemical Engineering, Mechanical Engineering, and Computer Engineering majors only.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "op": "OR",
+      "args": [
+       {
+        "other": "Entry Level Writing requirement"
+       },
+       {
+        "course": "LING 12",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     },
+     {
+      "other": "freshmen only"
+     },
+     {
+      "other": "major restriction"
+     }
+    ]
+   }
+  },
+  {
+   "id": 71,
+   "course_id": "MUS 231T",
+   "text": "Music 231 (may be taken concurrently) and consent of instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MUS 231",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 72,
+   "course_id": "CNCSP 267",
+   "text": "CNCSP 226 OR CNCSP 227",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "CNCSP 226",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "CNCSP 227",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 73,
+   "course_id": "PER 58C",
+   "text": "PER 58B or Instructor Approval",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "PER 58B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 74,
+   "course_id": "MARINCS 161",
+   "text": "MARINCS 10 and consent of instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MARINCS 10",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 75,
+   "course_id": "IQB 215",
+   "text": "Undergraduate course in Physical Chemistry (e.g, Chem 113A-B-C).",
+   "tree": {
+    "other": "undergraduate course in Physical Chemistry"
+   }
+  },
+  {
+   "id": 76,
+   "course_id": "ME 105",
+   "text": "ME 151B, ME 152A, ME 103; and MATRL 101 or MATRL 100C.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "ME 151B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ME 152A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ME 103",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "MATRL 101",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "MATRL 100C",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 77,
+   "course_id": "ITAL 20XH",
+   "text": "Concurrent enrollment in Italian 20X; honors students only; consent of instructor.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "ITAL 20X",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "other": "honors students only"
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 78,
+   "course_id": "POL S 297",
+   "text": "Political Science 205 or equivalent.",
+   "tree": {
+    "course": "POL S 205",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": true
+   }
+  },
+  {
+   "id": 79,
+   "course_id": "ARB 148A",
+   "text": "Arabic 10F.",
+   "tree": {
+    "course": "ARB 10F",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 80,
+   "course_id": "RG ST 30C",
+   "text": "Religious Studies 30B.",
+   "tree": {
+    "course": "RG ST 30B",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 81,
+   "course_id": "LING 3C",
+   "text": "Open to students who have a Linguistics 3C placement; or Linguistics 3B with a minimum grade of C.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "other": "Linguistics 3C placement"
+     },
+     {
+      "course": "LING 3B",
+      "min_grade": "C",
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 82,
+   "course_id": "ED 257B",
+   "text": "Graduate Standing and Ed 257A.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "other": "graduate standing"
+     },
+     {
+      "course": "ED 257A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 83,
+   "course_id": "ESM 246",
+   "text": "ESM 206",
+   "tree": {
+    "course": "ESM 206",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 84,
+   "course_id": "PSTAT 100",
+   "text": "PSTAT 120A; CS 9 or CS 16; and Math 4A, all with letter grade C or better.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "PSTAT 120A",
+      "min_grade": "C",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "CMPSC 9",
+        "min_grade": "C",
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "CMPSC 16",
+        "min_grade": "C",
+        "concurrent": false,
+        "or_equivalent": false
+       }
+      ]
+     },
+     {
+      "course": "MATH 4A",
+      "min_grade": "C",
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 85,
+   "course_id": "CHEM 112L",
+   "text": "Chemistry 125L and Chemistry 142C (may be taken concurrently).",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "CHEM 125L",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     },
+     {
+      "course": "CHEM 142C",
+      "min_grade": null,
+      "concurrent": true,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 86,
+   "course_id": "LAIS 154LB",
+   "text": "History 2A or 2B or 2C or 4A or 4B or 4C or 8 or 151A or 151B or 151C or 151FQ or 151I or 151R or 154DR or 154LA or 154Q or LAIS 100 or LAIS 101 or upper-division standing.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "HIST 2A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 2B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 2C",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 4A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 4B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 4C",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 8",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 151A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 151B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 151C",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 151FQ",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 151I",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 151R",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 154DR",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 154LA",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "HIST 154Q",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "LAIS 100",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "LAIS 101",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "upper-division standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 87,
+   "course_id": "MATH 137B",
+   "text": "Math 108A and 137A, each with a minimum grade of C.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "MATH 108A",
+      "min_grade": "C",
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "MATH 137A",
+      "min_grade": "C",
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 88,
+   "course_id": "FAMST 119ML",
+   "text": "Film and Media Studies 46, or upper-division standing or consent of instructor.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "FAMST 46",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "upper-division standing"
+     },
+     {
+      "other": "consent of instructor"
+     }
+    ]
+   }
+  },
+  {
+   "id": 89,
+   "course_id": "ART 117",
+   "text": "Art 18; 1A or 7B or Upper Division or Instructor Approval",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "ART 18",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "op": "OR",
+      "args": [
+       {
+        "course": "ART 1A",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "course": "ART 7B",
+        "min_grade": null,
+        "concurrent": false,
+        "or_equivalent": false
+       },
+       {
+        "other": "upper-division standing"
+       },
+       {
+        "other": "consent of instructor"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 90,
+   "course_id": "ECE 183",
+   "text": "Physics 105A or Physics 103; or ME 163 or upper-division standing in ECE.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "PHYS 105A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "PHYS 103",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ME 163",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "upper-division standing in ECE"
+     }
+    ]
+   }
+  },
+  {
+   "id": 91,
+   "course_id": "EEMB 142AL",
+   "text": "Concurrent enrollment in EEMB 142A.",
+   "tree": {
+    "course": "EEMB 142A",
+    "min_grade": null,
+    "concurrent": true,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 92,
+   "course_id": "KOR 182B",
+   "text": "History 80 or Upper Division Standing",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "HIST 80",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "upper-division standing"
+     }
+    ]
+   }
+  },
+  {
+   "id": 93,
+   "course_id": "JAPAN 199",
+   "text": "Upper-division standing; completion of 2 upper-division courses in Japanese; at least one of those two courses taken with instructor for Japan 199; GPA for those two courses 3.5 or higher",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "other": "upper-division standing"
+     },
+     {
+      "other": "completion of 2 upper-division courses in Japanese"
+     },
+     {
+      "other": "at least one of those two courses taken with instructor"
+     },
+     {
+      "other": "GPA 3.5 or higher in those courses"
+     }
+    ]
+   }
+  },
+  {
+   "id": 94,
+   "course_id": "GEOG 210C",
+   "text": "Geography 210B.",
+   "tree": {
+    "course": "GEOG 210B",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  },
+  {
+   "id": 95,
+   "course_id": "PHYS CS 15B",
+   "text": "Physics CS 15A; consent of instructor; Creative Studies and CCS Physics majors only.",
+   "tree": {
+    "op": "AND",
+    "args": [
+     {
+      "course": "PHYS CS 15A",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "consent of instructor"
+     },
+     {
+      "other": "major restriction"
+     }
+    ]
+   }
+  },
+  {
+   "id": 96,
+   "course_id": "PHIL 108",
+   "text": "One prior course from Philosophy 100B-C-D-E; or, two upper-division philosophy courses.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "PHIL 100B",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "PHIL 100C",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "PHIL 100D",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "PHIL 100E",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "other": "two upper-division philosophy courses"
+     }
+    ]
+   }
+  },
+  {
+   "id": 97,
+   "course_id": "RUSS 4",
+   "text": "Russian 3 or equivalent.",
+   "tree": {
+    "course": "RUSS 3",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": true
+   }
+  },
+  {
+   "id": 98,
+   "course_id": "ANTH 148A",
+   "text": "Anthropology 2 or 5.",
+   "tree": {
+    "op": "OR",
+    "args": [
+     {
+      "course": "ANTH 2",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     },
+     {
+      "course": "ANTH 5",
+      "min_grade": null,
+      "concurrent": false,
+      "or_equivalent": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 99,
+   "course_id": "SOC 125P",
+   "text": "Required completion of SOC 1.",
+   "tree": {
+    "course": "SOC 1",
+    "min_grade": null,
+    "concurrent": false,
+    "or_equivalent": false
+   }
+  }
+ ]
+}

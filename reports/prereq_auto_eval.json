@@ -1,0 +1,221 @@
+{
+ "n_strings": 4124,
+ "number_recall": 0.98,
+ "number_precision": 0.9992,
+ "clean_strings_pct": 97.6,
+ "examples": [
+  {
+   "course_id": "POL S 100",
+   "text": "NOT OPEN TO STUDENTS WHO HAVE RECEIVED CREDIT FOR POLITICAL SCIENCE 5, 10, 12.",
+   "in_text_only": [
+    "10",
+    "12",
+    "5"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "RENST 100",
+   "text": "Note: taught w 03.",
+   "in_text_only": [
+    "03"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "MUS 204B",
+   "text": "204A.",
+   "in_text_only": [
+    "204A"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "MUS A 170Z",
+   "text": "Enrollment by audition with the exception of Music A 170J. For upper-divisiostudents.",
+   "in_text_only": [
+    "170J"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "MUS A 170V",
+   "text": "Enrollment by audition with the exception of Music A 170J. For upper-divisiostudents.",
+   "in_text_only": [
+    "170J"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "MUS A 170M",
+   "text": "Enrollment by audition with the exception of Music A 170J. For upper-divisiostudents.",
+   "in_text_only": [
+    "170J"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "MUS A 170N",
+   "text": "Enrollment by audition with the exception of Music A 170J. For upper-divisiostudents.",
+   "in_text_only": [
+    "170J"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "EEMB 244",
+   "text": "MCDB 1A-AL; and, MCDB 1B-BL or EEMB 2-2L; and, EEMB 3-3L; and, MCDB 110, 13EEMB 145A-B-C; and, Chemistry 1A-B-C; or equivalents.",
+   "in_text_only": [
+    "145A",
+    "145B",
+    "145C"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "ITAL 144BB",
+   "text": "Note: ITAL 144XX is the \"in translation (in English) version of this",
+   "in_text_only": [
+    "144XX"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "HIST 168M",
+   "text": "Upper-division standing or History 45 or 46 or 145A or 145B or 145D or 145Por 145Q or 146A or 146B or 146P or 146T or 146PW or 146W.",
+   "in_text_only": [
+    "145Q"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "MUS A 170L",
+   "text": "Enrollment by audition with the exception of Music A 170J. For upper-divisiostudents.",
+   "in_text_only": [
+    "170J"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "MUS 256",
+   "text": "Concurrent graduate vocal or instrumental study (Music 220, 219, 235) graduate standing; consent of instructor.",
+   "in_text_only": [
+    "219",
+    "220",
+    "235"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "GEOG 210A",
+   "text": "Geography 172-172L, or equivalents.",
+   "in_text_only": [
+    "172",
+    "172L"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "THTR 599",
+   "text": "Consent of chair of student's doctoral committee. (Repeatable to 108 units - not 99).",
+   "in_text_only": [
+    "99"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "MUS A 132",
+   "text": "Enrollment by audition; Requires concurrent enrollment in A 136, A 137, or A 137M.",
+   "in_text_only": [
+    "136",
+    "137",
+    "137M"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "PSTAT 207A",
+   "text": "PSTAT 120A-B-C. Part of a three quarter sequence with 207B and 207C.",
+   "in_text_only": [
+    "207B",
+    "207C"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "PSTAT 207C",
+   "text": "PSTAT 207B. Part of a three quarter sequence with 207A and 207B.",
+   "in_text_only": [
+    "207A"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "PSTAT 207B",
+   "text": "PSTAT 207A. Part of a three quarter sequence with 207A and 207C.",
+   "in_text_only": [
+    "207C"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "MUS A 170S",
+   "text": "Enrollment by audition with the exception of Music A 170J. For upper-divisiostudents.",
+   "in_text_only": [
+    "170J"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "HIST 281L",
+   "text": "Minimum 2 years of Japanese.",
+   "in_text_only": [],
+   "in_tree_only": [
+    "2"
+   ]
+  },
+  {
+   "course_id": "ED 257A",
+   "text": "Graduate Standing. This course is a prerequisite to Ed 257B.",
+   "in_text_only": [
+    "257B"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "SOC 211B",
+   "text": "Prerequisites for Sociology 211B:Sociology 211A",
+   "in_text_only": [
+    "211A",
+    "211B"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "ECON 96",
+   "text": "Approval by the Department based on performance inEconomics 1 and 2.",
+   "in_text_only": [
+    "1",
+    "2"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "HIST 111Q",
+   "text": "2A or 4A or upper division standing.",
+   "in_text_only": [
+    "2A",
+    "4A"
+   ],
+   "in_tree_only": []
+  },
+  {
+   "course_id": "CHEM CS 110",
+   "text": "Chem 1A, 1B, or 2A, 2B. \ufffdConcurrent enrollment in Chem 1C or 2C. Consent of instructor; creative studies majors only.",
+   "in_text_only": [
+    "1C"
+   ],
+   "in_tree_only": []
+  }
+ ]
+}

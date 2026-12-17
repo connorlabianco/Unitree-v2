@@ -1,0 +1,213 @@
+{
+  "api_stage": {
+    "classes": 23877,
+    "per_quarter": {
+      "20242": {
+        "api_total_minus_returned": 1,
+        "classes": 2364,
+        "sections": 7268
+      },
+      "20243": {
+        "api_total_minus_returned": 1,
+        "classes": 877,
+        "sections": 2311
+      },
+      "20244": {
+        "api_total_minus_returned": 2,
+        "classes": 2469,
+        "sections": 7536
+      },
+      "20251": {
+        "api_total_minus_returned": 2,
+        "classes": 2355,
+        "sections": 7399
+      },
+      "20252": {
+        "api_total_minus_returned": 1,
+        "classes": 2330,
+        "sections": 7157
+      },
+      "20253": {
+        "api_total_minus_returned": 1,
+        "classes": 901,
+        "sections": 2312
+      },
+      "20254": {
+        "api_total_minus_returned": 2,
+        "classes": 2369,
+        "sections": 7263
+      },
+      "20261": {
+        "api_total_minus_returned": 2,
+        "classes": 2370,
+        "sections": 7196
+      },
+      "20262": {
+        "api_total_minus_returned": 1,
+        "classes": 2334,
+        "sections": 7050
+      },
+      "20263": {
+        "api_total_minus_returned": 1,
+        "classes": 871,
+        "sections": 2242
+      },
+      "20264": {
+        "api_total_minus_returned": 1,
+        "classes": 2325,
+        "sections": 7006
+      },
+      "20271": {
+        "api_total_minus_returned": 2,
+        "classes": 2312,
+        "sections": 5980
+      }
+    },
+    "quarters": [
+      "20242",
+      "20243",
+      "20244",
+      "20251",
+      "20252",
+      "20253",
+      "20254",
+      "20261",
+      "20262",
+      "20263",
+      "20264",
+      "20271"
+    ],
+    "runtime_s": 117.81,
+    "section_rows": 70720
+  },
+  "catalog_stage": {
+    "as_of": "2099-12-31",
+    "courses": 13350,
+    "dropped_duplicate_versions": 19,
+    "raw_rows": 13369,
+    "runtime_s": 1.09,
+    "subjects": 194
+  },
+  "gpa_forecast": {
+    "forecasts": 4223,
+    "method": "model",
+    "runtime_s": 889.19
+  },
+  "grade_stats": {
+    "bootstrap_draws": 2000,
+    "cells_hidden": 5413,
+    "course_cells": 9365,
+    "instructor_course_cells": 27523,
+    "k_gpa": 16.99,
+    "k_pct_a": 14.87,
+    "min_n_display": 10,
+    "reconstruction_check": {
+      "max_abs_diff": 0.0001,
+      "pct_rows_counts_sum_to_n_letter": 100.0,
+      "pct_rows_gpa_within_0p01": 100.0,
+      "rows_checked": 84516
+    },
+    "rows": 36888,
+    "runtime_s": 87.59,
+    "seed": 20260101,
+    "shrinkage_validation": {
+      "mse_raw": 0.0625,
+      "mse_shrunk": 0.0601,
+      "pairs": 14430,
+      "shrinkage_improves": true
+    }
+  },
+  "grades_stage": {
+    "merged_duplicate_rows": 0,
+    "raw_rows": 106226,
+    "rows_after_merge": 106226,
+    "runtime_s": 0.52
+  },
+  "load_clean": {
+    "rows_course_offerings": 95193,
+    "rows_courses": 15448,
+    "rows_grade_distributions": 106226,
+    "rows_instructors": 8207,
+    "rows_major_requirements": 8618,
+    "rows_majors": 145,
+    "rows_prereq_raw": 9926,
+    "rows_quarters": 70,
+    "rows_sections": 70720,
+    "rows_subjects": 210,
+    "runtime_s": 5.03
+  },
+  "majors_stage": {
+    "course_refs_not_in_catalog": 164,
+    "failure_reasons": {
+      "freeform text": 37,
+      "no structured requirement rules in catalog": 12,
+      "no subRules": 1,
+      "unresolved course id": 5,
+      "value kind courseSets": 83,
+      "value kind none": 6
+    },
+    "majors_complete": 35,
+    "majors_failed": 12,
+    "majors_partial": 98,
+    "programs": 145,
+    "requirement_rows": 8618,
+    "runtime_s": 0.17
+  },
+  "offering_model": {
+    "baseline_log_loss": 0.34246160752161836,
+    "chosen": "hist_gbm",
+    "predictions": 63984,
+    "runtime_s": 313.9,
+    "shipped": "hist_gbm_calibrated",
+    "test_log_loss": 0.2812394458146655
+  },
+  "offering_model_union_check": {
+    "runtime_s": 317.02
+  },
+  "pipeline_total": {
+    "api_stage_ran": true,
+    "runtime_s": 378.4,
+    "stages_run": [
+      "catalog",
+      "grades",
+      "api",
+      "majors",
+      "load",
+      "prereq",
+      "prereq_eval",
+      "grade_stats",
+      "offering",
+      "gpa_forecast",
+      "planner"
+    ]
+  },
+  "planner_eval": {
+    "complete": {
+      "majors": 35,
+      "valid": 29,
+      "valid_pct": 82.9
+    },
+    "partial": {
+      "majors": 98,
+      "valid": 58,
+      "valid_pct": 59.2
+    },
+    "runtime_s": 1.31,
+    "total_seconds": 0.2
+  },
+  "prereq_parse": {
+    "course_refs": 9007,
+    "course_refs_in_courses_table": 8710,
+    "cycles_incl_alternatives_and_corequisites": 13,
+    "edges": 14452,
+    "empty_after_parse": 11,
+    "example_cycles": [],
+    "flagged_uncertain": 253,
+    "mandatory_cycles": 0,
+    "nodes": 24367,
+    "parser": "rules",
+    "runtime_s": 1.55,
+    "strings": 9926,
+    "trees": 9915
+  }
+}

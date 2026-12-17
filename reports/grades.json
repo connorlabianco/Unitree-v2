@@ -1,0 +1,23 @@
+{
+ "reconstruction_check": {
+  "rows_checked": 84516,
+  "pct_rows_gpa_within_0p01": 100.0,
+  "pct_rows_counts_sum_to_n_letter": 100.0,
+  "max_abs_diff": 0.0001
+ },
+ "k_gpa": 16.99,
+ "k_pct_a": 14.87,
+ "min_n_display": 10,
+ "bootstrap_draws": 2000,
+ "seed": 20260101,
+ "rows": 36888,
+ "cells_hidden": 5413,
+ "course_cells": 9365,
+ "instructor_course_cells": 27523,
+ "shrinkage_validation": {
+  "pairs": 14430,
+  "mse_raw": 0.0625,
+  "mse_shrunk": 0.0601,
+  "shrinkage_improves": true
+ }
+}

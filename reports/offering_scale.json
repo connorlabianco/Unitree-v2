@@ -1,0 +1,128 @@
+{
+ "note": "Training-budget check for the offering model: same protocol and test rows as the shipped model, more rows and larger boosting settings. `chosen_on_validation` is picked among the uncapped configurations by validation log loss only. Differences are variant minus shipped (negative is better), paired and course-clustered.",
+ "smoke": false,
+ "chosen_on_validation": "uncapped_big_a",
+ "shipped_reference_log_loss": null,
+ "variants": {
+  "shipped": {
+   "config": {
+    "cap": 1500000,
+    "seed": 0,
+    "hgb": {
+     "max_iter": 150,
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 31,
+     "min_samples_leaf": 100
+    }
+   },
+   "validation_log_loss_oof_calibrated": 0.27557555308500853,
+   "test_log_loss_calibrated": 0.2812394458146655,
+   "test_log_loss_raw": 0.2894619652411951,
+   "test_brier_calibrated": 0.08367246123124779,
+   "test_rows": 1065605,
+   "seconds": 83.5
+  },
+  "shipped_seed1": {
+   "config": {
+    "cap": 1500000,
+    "seed": 1,
+    "hgb": {
+     "max_iter": 150,
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 31,
+     "min_samples_leaf": 100
+    }
+   },
+   "validation_log_loss_oof_calibrated": 0.27557555308500853,
+   "test_log_loss_calibrated": 0.27940387286769197,
+   "test_log_loss_raw": 0.28689139499409877,
+   "test_brier_calibrated": 0.08317378606942695,
+   "test_rows": 1065605,
+   "seconds": 83.2,
+   "test_log_loss_minus_shipped": {
+    "diff": -0.0018355729469735447,
+    "ci95": [
+     -0.0021379748194210626,
+     -0.0015257178084243834
+    ]
+   }
+  },
+  "uncapped": {
+   "config": {
+    "cap": null,
+    "seed": 0,
+    "hgb": {
+     "max_iter": 150,
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 31,
+     "min_samples_leaf": 100
+    }
+   },
+   "validation_log_loss_oof_calibrated": 0.27557555308500853,
+   "test_log_loss_calibrated": 0.27996580273665217,
+   "test_log_loss_raw": 0.2878602171932628,
+   "test_brier_calibrated": 0.08336517819100189,
+   "test_rows": 1065605,
+   "seconds": 107.8,
+   "test_log_loss_minus_shipped": {
+    "diff": -0.0012736430780133914,
+    "ci95": [
+     -0.0015628598321540683,
+     -0.0009743024366694652
+    ]
+   }
+  },
+  "uncapped_big_a": {
+   "config": {
+    "cap": null,
+    "seed": 0,
+    "hgb": {
+     "max_iter": 300,
+     "learning_rate": 0.05,
+     "max_leaf_nodes": 63,
+     "min_samples_leaf": 100
+    }
+   },
+   "validation_log_loss_oof_calibrated": 0.27499289508881625,
+   "test_log_loss_calibrated": 0.28039448518074234,
+   "test_log_loss_raw": 0.290571322098905,
+   "test_brier_calibrated": 0.08342004507699677,
+   "test_rows": 1065605,
+   "seconds": 224.4,
+   "test_log_loss_minus_shipped": {
+    "diff": -0.0008449606339231343,
+    "ci95": [
+     -0.0011767904207082617,
+     -0.0005082515335242054
+    ]
+   }
+  },
+  "uncapped_big_b": {
+   "config": {
+    "cap": null,
+    "seed": 0,
+    "hgb": {
+     "max_iter": 300,
+     "learning_rate": 0.05,
+     "max_leaf_nodes": 31,
+     "min_samples_leaf": 300
+    }
+   },
+   "validation_log_loss_oof_calibrated": 0.27541513114461086,
+   "test_log_loss_calibrated": 0.2804152075979802,
+   "test_log_loss_raw": 0.2880080995330883,
+   "test_brier_calibrated": 0.0834415097338027,
+   "test_rows": 1065605,
+   "seconds": 189.7,
+   "test_log_loss_minus_shipped": {
+    "diff": -0.0008242382166852458,
+    "ci95": [
+     -0.0010630230367315908,
+     -0.0005944778740273397
+    ]
+   }
+  }
+ },
+ "cpu_count": 80,
+ "runtime_s": 699.1
+}

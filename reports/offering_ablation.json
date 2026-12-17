@@ -1,0 +1,164 @@
+{
+ "note": "Each variant refits the shipped gradient-boosting model (same hyperparameters, rolling origin, fixed-seed subsample, validation-fitted isotonic calibration) with one feature group removed. Differences are paired and course-clustered (95% CI); positive means the variant is worse than the full model. Groups overlap in information (for example same-quarter history and recent activity), so a small drop for one group does not mean its information is unused.",
+ "shipped_full_log_loss": 0.2812394458146655,
+ "groups": {
+  "same_quarter_history": [
+   "sq1",
+   "sq2",
+   "sq3",
+   "sq4",
+   "freq_sameq_3y",
+   "freq_sameq_6",
+   "freq_sameq_all",
+   "n_sq"
+  ],
+  "recent_activity": [
+   "freq_any_4q",
+   "freq_any_8q",
+   "freq_any_16q",
+   "since_last",
+   "years_active",
+   "n_off"
+  ],
+  "enrollment": [
+   "enr_mean8",
+   "enr_trend",
+   "enr_last"
+  ],
+  "instructor": [
+   "instr_n12",
+   "instr_active",
+   "last_instr_active",
+   "instr_sameq"
+  ],
+  "course_attributes": [
+   "level",
+   "upper",
+   "grad",
+   "subject_code_id"
+  ]
+ },
+ "variants": {
+  "full": {
+   "features_used": 28,
+   "dropped": [],
+   "test_rows": 1065605,
+   "log_loss_calibrated": 0.2812394458146655,
+   "log_loss_raw": 0.2894619652411951,
+   "brier_calibrated": 0.08367246123124779,
+   "log_loss_minus_full": null,
+   "seconds": 205.7
+  },
+  "drop_same_quarter_history": {
+   "features_used": 20,
+   "dropped": [
+    "sq1",
+    "sq2",
+    "sq3",
+    "sq4",
+    "freq_sameq_3y",
+    "freq_sameq_6",
+    "freq_sameq_all",
+    "n_sq"
+   ],
+   "test_rows": 1065605,
+   "log_loss_calibrated": 0.31270189344938915,
+   "log_loss_raw": 0.31599367819176594,
+   "brier_calibrated": 0.09445576596894512,
+   "log_loss_minus_full": {
+    "diff": 0.031462447634723695,
+    "ci95": [
+     0.02936352947943691,
+     0.033472465014944976
+    ]
+   },
+   "seconds": 158.1
+  },
+  "drop_recent_activity": {
+   "features_used": 22,
+   "dropped": [
+    "freq_any_4q",
+    "freq_any_8q",
+    "freq_any_16q",
+    "since_last",
+    "years_active",
+    "n_off"
+   ],
+   "test_rows": 1065605,
+   "log_loss_calibrated": 0.28336879171655055,
+   "log_loss_raw": 0.290852431725272,
+   "brier_calibrated": 0.0841911537076619,
+   "log_loss_minus_full": {
+    "diff": 0.0021293459018851156,
+    "ci95": [
+     0.0016404103341300367,
+     0.0026523144945523776
+    ]
+   },
+   "seconds": 170.0
+  },
+  "drop_enrollment": {
+   "features_used": 25,
+   "dropped": [
+    "enr_mean8",
+    "enr_trend",
+    "enr_last"
+   ],
+   "test_rows": 1065605,
+   "log_loss_calibrated": 0.2840403739794548,
+   "log_loss_raw": 0.2928215489858533,
+   "brier_calibrated": 0.08430178788602775,
+   "log_loss_minus_full": {
+    "diff": 0.0028009281647893005,
+    "ci95": [
+     0.0022666890844060383,
+     0.00334471419933954
+    ]
+   },
+   "seconds": 183.8
+  },
+  "drop_instructor": {
+   "features_used": 24,
+   "dropped": [
+    "instr_n12",
+    "instr_active",
+    "last_instr_active",
+    "instr_sameq"
+   ],
+   "test_rows": 1065605,
+   "log_loss_calibrated": 0.28114420043013566,
+   "log_loss_raw": 0.28936241966594867,
+   "brier_calibrated": 0.0837526737973787,
+   "log_loss_minus_full": {
+    "diff": -9.524538452982015e-05,
+    "ci95": [
+     -0.0005315920260113085,
+     0.0003035005473828172
+    ]
+   },
+   "seconds": 165.2
+  },
+  "drop_course_attributes": {
+   "features_used": 24,
+   "dropped": [
+    "level",
+    "upper",
+    "grad",
+    "subject_code_id"
+   ],
+   "test_rows": 1065605,
+   "log_loss_calibrated": 0.2835658787376074,
+   "log_loss_raw": 0.28658951190941356,
+   "brier_calibrated": 0.08461171133680638,
+   "log_loss_minus_full": {
+    "diff": 0.0023264329229419753,
+    "ci95": [
+     0.0013138482389079666,
+     0.003228710620871926
+    ]
+   },
+   "seconds": 152.8
+  }
+ },
+ "runtime_s": 1043.5
+}

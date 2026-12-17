@@ -1,0 +1,16 @@
+[project]
+name = "unitree"
+version = "2.0.0"
+description = "UCSB course-planning platform: prerequisite trees, offering prediction, grade context, plan generation."
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["data", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501", "E701", "E702", "E731", "E741", "I001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

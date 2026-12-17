@@ -1,0 +1,1717 @@
+{
+ "title": "Schedule risk backtest (offering patterns only; not graduation risk)",
+ "note": "SCHEDULE RISK: based on offering patterns only. It is not a probability of graduating and ignores grades, prerequisite failures, enrollment limits and everything else that is not a course-offering pattern.",
+ "label_plan_risk": "simulation, not validated",
+ "headline": "planned course not offered + expected delay",
+ "reasons_not_validated": [
+  "test Brier of P(slip) is not clearly better than: history_rule_mc (paired difference main minus baseline, bootstrap over start quarters, upper 95% limit >= 0)"
+ ],
+ "limitation": "Today's catalog, prerequisite trees, major requirements and unit values are applied to past quarters; only the offering history and probabilities are as-of. Replanning assumes the student sees the realized schedule.",
+ "probability_source": {
+  "sources": [
+   "p_model"
+  ],
+  "main_is_laplace_computed_here": false,
+  "note": "offering_probs table read (p_model, falling back to p_freq); beyond h=12 Laplace frequencies"
+ },
+ "design": {
+  "S": 200,
+  "validation_start_years": [
+   2014,
+   2018
+  ],
+  "test_start_years": [
+   2019,
+   2022
+  ],
+  "start_quarters": "Winter and Fall",
+  "quick_mode": false,
+  "archetypes": [
+   "freshman",
+   "junior (all needed courses <100 completed)"
+  ],
+  "truth_end_quarter": "20252",
+  "truth_end_rule": "last regular quarter with >=85% of the mean graded-course count of the same quarter in the 3 prior years",
+  "coverage_ratio_latest_quarters": {
+   "20262": 0.814,
+   "20261": 0.791,
+   "20254": 0.817,
+   "20252": 0.992,
+   "20251": 0.988,
+   "20244": 1.023,
+   "20242": 0.955,
+   "20241": 0.927
+  },
+  "offered_threshold": 0.5,
+  "window_quarters": 32,
+  "cutoff_rule": "Winter start: previous Fall; Fall start: same-year Winter",
+  "lookback_for_eligibility_quarters": 12,
+  "bootstrap": "start quarters resampled with replacement",
+  "bootstrap_reps": 2000
+ },
+ "counts": {
+  "eligible_pairs": 1688,
+  "validation_pairs": 838,
+  "test_pairs": 850,
+  "validation_starts": 10,
+  "test_starts": 8,
+  "pairs_by_archetype": {
+   "junior": 997,
+   "freshman": 691
+  },
+  "distinct_majors": 89,
+  "filters": {
+   "triples": 3938,
+   "no_complete_plan": 1150,
+   "not_in_12q": 1020,
+   "beyond_data": 80,
+   "no_junior": 0
+  },
+  "truth_not_finished_in_window": 29,
+  "static_plan_slip_rate": {
+   "validation": 0.373508353221957,
+   "test": 0.2847058823529412,
+   "all": 0.3287914691943128
+  },
+  "runtime_s": 543.5
+ },
+ "laplace_baseline": {
+  "chosen": 8,
+  "log_loss_by_n": {
+   "1": 0.5132,
+   "2": 0.44051,
+   "3": 0.41056,
+   "4": 0.39449,
+   "5": 0.3861,
+   "6": 0.38151,
+   "8": 0.38046
+  }
+ },
+ "scheme_selection": {
+  "validation_brier": {
+   "independent": 0.24155847255369928,
+   "analog": 0.24767643198090694
+  },
+  "chosen": "independent",
+  "rule": "lower validation Brier of P(slip); test never used"
+ },
+ "recalibration": {
+  "pre_registered_rule": "ship the isotonic-recalibrated probabilities as 'main' iff its cross-fitted (by start quarter) VALIDATION Brier of P(slip) is lower than the uncalibrated one; nothing is tuned on test",
+  "map_fit_on": "planner-placed (start, course, quarter) cells of validation starts 2014-2018 only",
+  "validation_brier_uncalibrated": 0.24155847255369928,
+  "validation_brier_recalibrated_crossfit": 0.1749503281622912,
+  "shipped_as_main": true,
+  "map_breakpoints": {
+   "p": [
+    0.25,
+    0.375,
+    0.4286,
+    0.5,
+    0.5203,
+    0.5207,
+    0.5714,
+    0.5833,
+    0.589,
+    0.5934,
+    0.6529,
+    0.6573,
+    0.75,
+    0.7517,
+    0.7671,
+    0.7727,
+    0.7997,
+    0.8018,
+    0.8259,
+    0.8333,
+    0.863,
+    0.8667,
+    0.8834,
+    0.8851,
+    0.8993,
+    0.9033,
+    0.9051,
+    0.9146,
+    0.999
+   ],
+   "observed": [
+    0.2409,
+    0.2409,
+    0.3108,
+    0.3108,
+    0.4706,
+    0.6,
+    0.6,
+    0.6364,
+    0.6364,
+    0.7483,
+    0.7483,
+    0.8108,
+    0.8108,
+    0.898,
+    0.898,
+    0.9118,
+    0.9118,
+    0.9361,
+    0.9361,
+    0.9552,
+    0.9552,
+    0.9648,
+    0.9648,
+    0.9701,
+    0.9701,
+    0.9935,
+    0.9935,
+    1.0,
+    1.0
+   ]
+  },
+  "cell_level": {
+   "validation_crossfit": {
+    "brier_uncalibrated": 0.11220407169010688,
+    "brier_recalibrated": 0.1042159484499172,
+    "reliability_recalibrated": {
+     "bins": [
+      {
+       "lo": 0.2,
+       "hi": 0.3,
+       "n": 550,
+       "mean_pred": 0.24683738097097252,
+       "observed": 0.29454545454545455
+      },
+      {
+       "lo": 0.3,
+       "hi": 0.4,
+       "n": 113,
+       "mean_pred": 0.3235191438346499,
+       "observed": 0.2743362831858407
+      },
+      {
+       "lo": 0.4,
+       "hi": 0.5,
+       "n": 27,
+       "mean_pred": 0.45120844695971746,
+       "observed": 0.7037037037037037
+      },
+      {
+       "lo": 0.5,
+       "hi": 0.6,
+       "n": 84,
+       "mean_pred": 0.5825008226839614,
+       "observed": 0.5833333333333334
+      },
+      {
+       "lo": 0.6,
+       "hi": 0.7,
+       "n": 54,
+       "mean_pred": 0.6277308878033657,
+       "observed": 0.48148148148148145
+      },
+      {
+       "lo": 0.7,
+       "hi": 0.8,
+       "n": 194,
+       "mean_pred": 0.7481279835506047,
+       "observed": 0.7216494845360825
+      },
+      {
+       "lo": 0.8,
+       "hi": 0.9,
+       "n": 309,
+       "mean_pred": 0.8448329866259591,
+       "observed": 0.8511326860841424
+      },
+      {
+       "lo": 0.9,
+       "hi": 1.0001,
+       "n": 1810,
+       "mean_pred": 0.9613964072030107,
+       "observed": 0.9602209944751381
+      }
+     ],
+     "ece": 0.01776275309332777
+    },
+    "n": 3141
+   },
+   "test": {
+    "brier_uncalibrated": 0.12000125744197221,
+    "brier_recalibrated": 0.1197646167900181,
+    "reliability_recalibrated": {
+     "bins": [
+      {
+       "lo": 0.2,
+       "hi": 0.3,
+       "n": 465,
+       "mean_pred": 0.24782428295967263,
+       "observed": 0.2967741935483871
+      },
+      {
+       "lo": 0.3,
+       "hi": 0.4,
+       "n": 96,
+       "mean_pred": 0.31081081081081086,
+       "observed": 0.4583333333333333
+      },
+      {
+       "lo": 0.4,
+       "hi": 0.5,
+       "n": 34,
+       "mean_pred": 0.47058823529411764,
+       "observed": 0.6764705882352942
+      },
+      {
+       "lo": 0.6,
+       "hi": 0.7,
+       "n": 126,
+       "mean_pred": 0.6037518037518034,
+       "observed": 0.5793650793650794
+      },
+      {
+       "lo": 0.7,
+       "hi": 0.8,
+       "n": 224,
+       "mean_pred": 0.7484876232452012,
+       "observed": 0.6875
+      },
+      {
+       "lo": 0.8,
+       "hi": 0.9,
+       "n": 334,
+       "mean_pred": 0.8442089896324284,
+       "observed": 0.7784431137724551
+      },
+      {
+       "lo": 0.9,
+       "hi": 1.0001,
+       "n": 2103,
+       "mean_pred": 0.9662082706570463,
+       "observed": 0.9315263908701854
+      }
+     ],
+     "ece": 0.04599633979732885
+    },
+    "n": 3382
+   }
+  },
+  "test_paired_brier_diff_of_the_variant_not_shipped_minus": {
+   "variant": "main_uncalibrated",
+   "vs": {
+    "main": {
+     "value": 0.08862420588235294,
+     "ci95": [
+      0.07201734357848517,
+      0.11187261675262417
+     ],
+     "n": 850
+    },
+    "main_recalibrated": {
+     "value": 0.08862420588235294,
+     "ci95": [
+      0.07247024984936967,
+      0.11177936223387276
+     ],
+     "n": 850
+    },
+    "static_plan": {
+     "value": -0.06297897058823529,
+     "ci95": [
+      -0.12423799673049818,
+      0.009230066809500762
+     ],
+     "n": 850
+    },
+    "training_base_rate": {
+     "value": 0.010192590025689067,
+     "ci95": [
+      -0.01477705558865838,
+      0.041649456614047474
+     ],
+     "n": 850
+    },
+    "history_rule_mc": {
+     "value": 0.07817467647058823,
+     "ci95": [
+      0.04997307155488551,
+      0.11533312753190812
+     ],
+     "n": 850
+    },
+    "laplace_mc": {
+     "value": -0.08958608823529411,
+     "ci95": [
+      -0.11361693799460376,
+      -0.06280520607720239
+     ],
+     "n": 850
+    }
+   }
+  }
+ },
+ "validation": {
+  "main_independent": {
+   "brier": {
+    "value": 0.24155847255369928,
+    "ci95": [
+     0.22501619644675494,
+     0.2596140851772226
+    ],
+    "n": 838
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 49,
+      "mean_pred": 0.05295918367346939,
+      "observed": 0.02040816326530612
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 116,
+      "mean_pred": 0.19586206896551725,
+      "observed": 0.1896551724137931
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 205,
+      "mean_pred": 0.4145365853658536,
+      "observed": 0.33170731707317075
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 215,
+      "mean_pred": 0.6131162790697674,
+      "observed": 0.3581395348837209
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 253,
+      "mean_pred": 0.8213636363636364,
+      "observed": 0.5731225296442688
+     }
+    ],
+    "ece": 0.1633890214797136
+   },
+   "mean_p_slip": 0.5368973747016706,
+   "mae_expected_delay": {
+    "value": 3.084057279236277,
+    "ci95": [
+     2.618704578431607,
+     3.6324449041251343
+    ],
+    "n": 838
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.8221957040572793,
+    "ci95": [
+     0.7867274964857792,
+     0.8545503656007857
+    ],
+    "n": 838
+   },
+   "mean_interval_width_regular_quarters": 7.671837708830549
+  },
+  "main_analog": {
+   "brier": {
+    "value": 0.24767643198090694,
+    "ci95": [
+     0.22950383528381554,
+     0.2668703844368812
+    ],
+    "n": 838
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 53,
+      "mean_pred": 0.05877358490566039,
+      "observed": 0.0
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 115,
+      "mean_pred": 0.2013478260869565,
+      "observed": 0.22608695652173913
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 186,
+      "mean_pred": 0.40965053763440856,
+      "observed": 0.3225806451612903
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 224,
+      "mean_pred": 0.6035937499999999,
+      "observed": 0.36607142857142855
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 260,
+      "mean_pred": 0.813076923076923,
+      "observed": 0.5576923076923077
+     }
+    ],
+    "ece": 0.1691646778042959
+   },
+   "mean_p_slip": 0.5358830548926015,
+   "mae_expected_delay": {
+    "value": 3.09096062052506,
+    "ci95": [
+     2.6102842088546465,
+     3.6053720899828288
+    ],
+    "n": 838
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.8221957040572793,
+    "ci95": [
+     0.7818588593974175,
+     0.8620710503273151
+    ],
+    "n": 838
+   },
+   "mean_interval_width_regular_quarters": 7.64200477326969
+  },
+  "main_recalibrated_crossfit": {
+   "brier": {
+    "value": 0.1749503281622912,
+    "ci95": [
+     0.15784445094120678,
+     0.19190378402879124
+    ],
+    "n": 838
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 141,
+      "mean_pred": 0.024326241134751774,
+      "observed": 0.03546099290780142
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 154,
+      "mean_pred": 0.1803896103896104,
+      "observed": 0.15584415584415584
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 192,
+      "mean_pred": 0.3882291666666666,
+      "observed": 0.328125
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 170,
+      "mean_pred": 0.5991470588235295,
+      "observed": 0.5235294117647059
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 181,
+      "mean_pred": 0.826353591160221,
+      "observed": 0.7292817679558011
+     }
+    ],
+    "ece": 0.0564618138424821
+   },
+   "mean_p_slip": 0.42622315035799524,
+   "mae_expected_delay": {
+    "value": 2.6040811455847255,
+    "ci95": [
+     2.1382379767764177,
+     3.1360461584263652
+    ],
+    "n": 838
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.8078758949880668,
+    "ci95": [
+     0.774229033604511,
+     0.8376410303228463
+    ],
+    "n": 838
+   },
+   "mean_interval_width_regular_quarters": 6.285202863961814
+  },
+  "static_plan": {
+   "brier": {
+    "value": 0.373508353221957,
+    "ci95": [
+     0.34866603614901365,
+     0.3963561078025084
+    ],
+    "n": 838
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 838,
+      "mean_pred": 0.0,
+      "observed": 0.373508353221957
+     }
+    ],
+    "ece": 0.373508353221957
+   },
+   "mean_p_slip": 0.0,
+   "mae_expected_delay": {
+    "value": 2.6658711217183773,
+    "ci95": [
+     2.2068439792329593,
+     3.1967887321367603
+    ],
+    "n": 838
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.5405727923627685,
+    "ci95": [
+     0.5236964164645526,
+     0.5580872156879192
+    ],
+    "n": 838
+   },
+   "mean_interval_width_regular_quarters": 0.0
+  },
+  "training_base_rate": {
+   "brier": {
+    "value": 0.23432683739676863,
+    "ci95": [
+     0.22866430249278696,
+     0.24050825965938685
+    ],
+    "n": 838
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 838,
+      "mean_pred": 0.3734187124354366,
+      "observed": 0.373508353221957
+     }
+    ],
+    "ece": 8.96407865204063e-05
+   },
+   "mean_p_slip": 0.3734187124354366,
+   "mae_expected_delay": {
+    "value": 3.6061567632886624,
+    "ci95": [
+     3.137019523422069,
+     4.165630025687864
+    ],
+    "n": 838
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.8221957040572793,
+    "ci95": [
+     0.7621359223300971,
+     0.8817596214635689
+    ],
+    "n": 838
+   },
+   "mean_interval_width_regular_quarters": 9.927207637231504
+  },
+  "history_rule_mc": {
+   "brier": {
+    "value": 0.17739767303102624,
+    "ci95": [
+     0.1515386240613859,
+     0.20451578763732217
+    ],
+    "n": 838
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 293,
+      "mean_pred": 0.0011945392491467576,
+      "observed": 0.023890784982935155
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 44,
+      "mean_pred": 0.23193181818181818,
+      "observed": 0.5681818181818182
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 135,
+      "mean_pred": 0.3838888888888888,
+      "observed": 0.42962962962962964
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 143,
+      "mean_pred": 0.6062937062937063,
+      "observed": 0.5314685314685315
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 223,
+      "mean_pred": 0.8667264573991033,
+      "observed": 0.6591928251121076
+     }
+    ],
+    "ece": 0.10095465393794754
+   },
+   "mean_p_slip": 0.4085441527446301,
+   "mae_expected_delay": {
+    "value": 2.6411634844868734,
+    "ci95": [
+     2.1764687933633704,
+     3.1460741596656225
+    ],
+    "n": 838
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.8210023866348448,
+    "ci95": [
+     0.7787182587666264,
+     0.8598586296717041
+    ],
+    "n": 838
+   },
+   "mean_interval_width_regular_quarters": 6.630071599045346
+  },
+  "laplace_mc": {
+   "brier": {
+    "value": 0.3203326968973747,
+    "ci95": [
+     0.29463386398828206,
+     0.3459374072612049
+    ],
+    "n": 838
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 5,
+      "mean_pred": 0.076,
+      "observed": 0.4
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 166,
+      "mean_pred": 0.2126204819277108,
+      "observed": 0.3433734939759036
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 187,
+      "mean_pred": 0.4029946524064172,
+      "observed": 0.40106951871657753
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 225,
+      "mean_pred": 0.5965777777777779,
+      "observed": 0.3422222222222222
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 255,
+      "mean_pred": 0.8475098039215687,
+      "observed": 0.4
+     }
+    ],
+    "ece": 0.23273269689737477
+   },
+   "mean_p_slip": 0.5505727923627685,
+   "mae_expected_delay": {
+    "value": 3.496485680190931,
+    "ci95": [
+     2.9844566683316684,
+     4.013774434476664
+    ],
+    "n": 838
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.7720763723150358,
+    "ci95": [
+     0.7175836030204962,
+     0.8217359307359307
+    ],
+    "n": 838
+   },
+   "mean_interval_width_regular_quarters": 8.321002386634845
+  },
+  "paired_brier_diff_main_minus": {
+   "main_analog": {
+    "value": -0.006117959427207638,
+    "ci95": [
+     -0.010048210602407933,
+     -0.002292360383129659
+    ],
+    "n": 838
+   },
+   "main_recalibrated_crossfit": {
+    "value": 0.06660814439140812,
+    "ci95": [
+     0.05296245042333145,
+     0.08121481394680327
+    ],
+    "n": 838
+   },
+   "static_plan": {
+    "value": -0.13194988066825775,
+    "ci95": [
+     -0.16995851750805221,
+     -0.09094250177788513
+    ],
+    "n": 838
+   },
+   "training_base_rate": {
+    "value": 0.007231635156930635,
+    "ci95": [
+     -0.014444461520766802,
+     0.029341363867508425
+    ],
+    "n": 838
+   },
+   "history_rule_mc": {
+    "value": 0.06416079952267303,
+    "ci95": [
+     0.03995446586949511,
+     0.08557221006700683
+    ],
+    "n": 838
+   },
+   "laplace_mc": {
+    "value": -0.07877422434367541,
+    "ci95": [
+     -0.09807050495788516,
+     -0.061148558530726656
+    ],
+    "n": 838
+   }
+  }
+ },
+ "test": {
+  "main": {
+   "brier": {
+    "value": 0.13310270588235296,
+    "ci95": [
+     0.12520770405791112,
+     0.1410787304452467
+    ],
+    "n": 850
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 145,
+      "mean_pred": 0.029724137931034487,
+      "observed": 0.041379310344827586
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 328,
+      "mean_pred": 0.18272865853658538,
+      "observed": 0.07621951219512195
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 141,
+      "mean_pred": 0.39273049645390073,
+      "observed": 0.36879432624113473
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 125,
+      "mean_pred": 0.5969200000000001,
+      "observed": 0.584
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 111,
+      "mean_pred": 0.8221171171171171,
+      "observed": 0.7747747747747747
+     }
+    ],
+    "ece": 0.05514117647058826
+   },
+   "mean_p_slip": 0.33587058823529414,
+   "mae_expected_delay": {
+    "value": 0.8657734470158345,
+    "ci95": [
+     0.6181032207233695,
+     1.1211557907845575
+    ],
+    "n": 821
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.8989037758830695,
+    "ci95": [
+     0.8720183538880558,
+     0.9272987519475875
+    ],
+    "n": 821
+   },
+   "mean_interval_width_regular_quarters": 4.222898903775883
+  },
+  "main_uncalibrated": {
+   "brier": {
+    "value": 0.2217269117647059,
+    "ci95": [
+     0.2071664939456163,
+     0.23885705782064784
+    ],
+    "n": 850
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 55,
+      "mean_pred": 0.05090909090909091,
+      "observed": 0.07272727272727272
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 150,
+      "mean_pred": 0.19233333333333333,
+      "observed": 0.12666666666666668
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 226,
+      "mean_pred": 0.4180088495575221,
+      "observed": 0.22123893805309736
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 254,
+      "mean_pred": 0.5847244094488189,
+      "observed": 0.29133858267716534
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 165,
+      "mean_pred": 0.8073636363636364,
+      "observed": 0.5757575757575758
+     }
+    ],
+    "ece": 0.1979470588235294
+   },
+   "mean_p_slip": 0.4798294117647059,
+   "mae_expected_delay": {
+    "value": 1.3988855054811207,
+    "ci95": [
+     1.1558474576271187,
+     1.6603937947494032
+    ],
+    "n": 821
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.9062119366626066,
+    "ci95": [
+     0.8758782201405152,
+     0.9372615727283428
+    ],
+    "n": 821
+   },
+   "mean_interval_width_regular_quarters": 5.477466504263094
+  },
+  "main_recalibrated": {
+   "brier": {
+    "value": 0.13310270588235296,
+    "ci95": [
+     0.12448651172666013,
+     0.141331348758465
+    ],
+    "n": 850
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 145,
+      "mean_pred": 0.029724137931034487,
+      "observed": 0.041379310344827586
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 328,
+      "mean_pred": 0.18272865853658538,
+      "observed": 0.07621951219512195
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 141,
+      "mean_pred": 0.39273049645390073,
+      "observed": 0.36879432624113473
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 125,
+      "mean_pred": 0.5969200000000001,
+      "observed": 0.584
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 111,
+      "mean_pred": 0.8221171171171171,
+      "observed": 0.7747747747747747
+     }
+    ],
+    "ece": 0.05514117647058826
+   },
+   "mean_p_slip": 0.33587058823529414,
+   "mae_expected_delay": {
+    "value": 0.8657734470158345,
+    "ci95": [
+     0.6111837758125926,
+     1.12256820038787
+    ],
+    "n": 821
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.8989037758830695,
+    "ci95": [
+     0.8731784836380396,
+     0.9296904131096064
+    ],
+    "n": 821
+   },
+   "mean_interval_width_regular_quarters": 4.222898903775883
+  },
+  "static_plan": {
+   "brier": {
+    "value": 0.2847058823529412,
+    "ci95": [
+     0.229064039408867,
+     0.3364046148567507
+    ],
+    "n": 850
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 850,
+      "mean_pred": 0.0,
+      "observed": 0.2847058823529412
+     }
+    ],
+    "ece": 0.2847058823529412
+   },
+   "mean_p_slip": 0.0,
+   "mae_expected_delay": {
+    "value": 0.7356881851400731,
+    "ci95": [
+     0.4186046511627907,
+     1.0688986288652431
+    ],
+    "n": 821
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.5956151035322778,
+    "ci95": [
+     0.5419519480519481,
+     0.6734256975917531
+    ],
+    "n": 821
+   },
+   "mean_interval_width_regular_quarters": 0.0
+  },
+  "training_base_rate": {
+   "brier": {
+    "value": 0.2115343217390168,
+    "ci95": [
+     0.1967157673638841,
+     0.22488267300103157
+    ],
+    "n": 850
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 850,
+      "mean_pred": 0.373508353221957,
+      "observed": 0.2847058823529412
+     }
+    ],
+    "ece": 0.08880247086901583
+   },
+   "mean_p_slip": 0.373508353221957,
+   "mae_expected_delay": {
+    "value": 2.401335468998457,
+    "ci95": [
+     2.3353371713914157,
+     2.4727515113325507
+    ],
+    "n": 821
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.853836784409257,
+    "ci95": [
+     0.8231863834403598,
+     0.890606435006435
+    ],
+    "n": 821
+   },
+   "mean_interval_width_regular_quarters": 10.0
+  },
+  "history_rule_mc": {
+   "brier": {
+    "value": 0.14355223529411765,
+    "ci95": [
+     0.1186284653809122,
+     0.16580538779183107
+    ],
+    "n": 850
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 373,
+      "mean_pred": 0.0033780160857908846,
+      "observed": 0.032171581769437
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 80,
+      "mean_pred": 0.2033125,
+      "observed": 0.2125
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 115,
+      "mean_pred": 0.3894347826086957,
+      "observed": 0.4
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 117,
+      "mean_pred": 0.6083333333333334,
+      "observed": 0.452991452991453
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 165,
+      "mean_pred": 0.8506969696969697,
+      "observed": 0.6909090909090909
+     }
+    ],
+    "ece": 0.0673294117647059
+   },
+   "mean_p_slip": 0.32217647058823523,
+   "mae_expected_delay": {
+    "value": 0.9281242387332521,
+    "ci95": [
+     0.5259522132211656,
+     1.3539649276982877
+    ],
+    "n": 821
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.8477466504263094,
+    "ci95": [
+     0.817351598173516,
+     0.8860847154528559
+    ],
+    "n": 821
+   },
+   "mean_interval_width_regular_quarters": 3.131546894031669
+  },
+  "laplace_mc": {
+   "brier": {
+    "value": 0.31131299999999995,
+    "ci95": [
+     0.29658085442067694,
+     0.32895950090186177
+    ],
+    "n": 850
+   },
+   "reliability": {
+    "bins": [
+     {
+      "lo": 0,
+      "hi": 0.1,
+      "n": 60,
+      "mean_pred": 0.061333333333333344,
+      "observed": 0.11666666666666667
+     },
+     {
+      "lo": 0.1,
+      "hi": 0.3,
+      "n": 164,
+      "mean_pred": 0.20192073170731709,
+      "observed": 0.23170731707317074
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 212,
+      "mean_pred": 0.39113207547169804,
+      "observed": 0.25471698113207547
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 132,
+      "mean_pred": 0.5965530303030303,
+      "observed": 0.36363636363636365
+     },
+     {
+      "lo": 0.7,
+      "hi": 1.0001,
+      "n": 282,
+      "mean_pred": 0.8669858156028369,
+      "observed": 0.33687943262411346
+     }
+    ],
+    "ece": 0.2557176470588235
+   },
+   "mean_p_slip": 0.5211176470588235,
+   "mae_expected_delay": {
+    "value": 1.939890377588307,
+    "ci95": [
+     1.460063992040115,
+     2.4038580707597133
+    ],
+    "n": 821
+   },
+   "coverage_80_finish_interval": {
+    "value": 0.8124238733252132,
+    "ci95": [
+     0.7765386678683318,
+     0.8534725882264362
+    ],
+    "n": 821
+   },
+   "mean_interval_width_regular_quarters": 5.840438489646772
+  },
+  "paired_brier_diff_main_minus": {
+   "main_uncalibrated": {
+    "value": -0.08862420588235294,
+    "ci95": [
+     -0.11075921575145244,
+     -0.07211859623216188
+    ],
+    "n": 850
+   },
+   "main_recalibrated": {
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 850
+   },
+   "static_plan": {
+    "value": -0.1516031764705882,
+    "ci95": [
+     -0.20052677092876373,
+     -0.09926920673709658
+    ],
+    "n": 850
+   },
+   "training_base_rate": {
+    "value": -0.07843161585666387,
+    "ci95": [
+     -0.09076498929529574,
+     -0.0671815475861684
+    ],
+    "n": 850
+   },
+   "history_rule_mc": {
+    "value": -0.010449529411764703,
+    "ci95": [
+     -0.028504194630872483,
+     0.008940999181887167
+    ],
+    "n": 850
+   },
+   "laplace_mc": {
+    "value": -0.17821029411764705,
+    "ci95": [
+     -0.19282826010879112,
+     -0.16558500301116338
+    ],
+    "n": 850
+   }
+  }
+ },
+ "caveats": [
+  "Truth is the graded offerings only: classes with fewer than 5 graded students never appear, so a course that really ran can look 'not offered'. That inflates observed slips and per-course misses.",
+  "Independent draws compound per-course miscalibration over ~10-30 placed courses, and real cancellations are correlated (see the 'analog' scheme, chosen or not on validation).",
+  "Replanning assumes the student sees the realized schedule; delays are floored at 0.",
+  "Pairs share courses and majors; the bootstrap resamples start quarters, the only independent unit."
+ ],
+ "per_course_offering": {
+  "validation_and_test": {
+   "main": {
+    "brier": {
+     "value": 0.11624670272073827,
+     "ci95": [
+      0.11097639708213462,
+      0.12237558107530397
+     ],
+     "n": 6523
+    },
+    "reliability": {
+     "bins": [
+      {
+       "lo": 0.2,
+       "hi": 0.3,
+       "n": 473,
+       "mean_pred": 0.2204268599617437,
+       "observed": 0.27061310782241016
+      },
+      {
+       "lo": 0.3,
+       "hi": 0.4,
+       "n": 342,
+       "mean_pred": 0.3193957115009746,
+       "observed": 0.3333333333333333
+      },
+      {
+       "lo": 0.4,
+       "hi": 0.5,
+       "n": 254,
+       "mean_pred": 0.4142482189726284,
+       "observed": 0.27165354330708663
+      },
+      {
+       "lo": 0.5,
+       "hi": 0.6,
+       "n": 586,
+       "mean_pred": 0.5352894077685681,
+       "observed": 0.5733788395904437
+      },
+      {
+       "lo": 0.6,
+       "hi": 0.7,
+       "n": 469,
+       "mean_pred": 0.6383300312722104,
+       "observed": 0.7228144989339019
+      },
+      {
+       "lo": 0.7,
+       "hi": 0.8,
+       "n": 774,
+       "mean_pred": 0.753310010089824,
+       "observed": 0.8333333333333334
+      },
+      {
+       "lo": 0.8,
+       "hi": 0.9,
+       "n": 2510,
+       "mean_pred": 0.8608449147600078,
+       "observed": 0.9378486055776892
+      },
+      {
+       "lo": 0.9,
+       "hi": 1.0001,
+       "n": 1115,
+       "mean_pred": 0.9237381354260089,
+       "observed": 0.9811659192825112
+      }
+     ],
+     "ece": 0.06836068174883007
+    }
+   },
+   "laplace": {
+    "brier": {
+     "value": 0.14431971359980675,
+     "ci95": [
+      0.14058778805395397,
+      0.1477397866794864
+     ],
+     "n": 6523
+    },
+    "reliability": {
+     "bins": [
+      {
+       "lo": 0.1,
+       "hi": 0.2,
+       "n": 1,
+       "mean_pred": 0.1,
+       "observed": 1.0
+      },
+      {
+       "lo": 0.2,
+       "hi": 0.3,
+       "n": 574,
+       "mean_pred": 0.22126126873513632,
+       "observed": 0.3606271777003484
+      },
+      {
+       "lo": 0.3,
+       "hi": 0.4,
+       "n": 549,
+       "mean_pred": 0.31942926533090465,
+       "observed": 0.5063752276867031
+      },
+      {
+       "lo": 0.4,
+       "hi": 0.5,
+       "n": 487,
+       "mean_pred": 0.4122160294644895,
+       "observed": 0.5277207392197125
+      },
+      {
+       "lo": 0.5,
+       "hi": 0.6,
+       "n": 572,
+       "mean_pred": 0.5186896436896438,
+       "observed": 0.6730769230769231
+      },
+      {
+       "lo": 0.6,
+       "hi": 0.7,
+       "n": 516,
+       "mean_pred": 0.625016149870801,
+       "observed": 0.7848837209302325
+      },
+      {
+       "lo": 0.7,
+       "hi": 0.8,
+       "n": 631,
+       "mean_pred": 0.7227278444394135,
+       "observed": 0.8478605388272583
+      },
+      {
+       "lo": 0.8,
+       "hi": 0.9,
+       "n": 1211,
+       "mean_pred": 0.8373078132987298,
+       "observed": 0.9289843104872006
+      },
+      {
+       "lo": 0.9,
+       "hi": 1.0001,
+       "n": 1982,
+       "mean_pred": 0.9000000000000001,
+       "observed": 0.9515640766902119
+      }
+     ],
+     "ece": 0.10773575309831628
+    }
+   },
+   "hist": {
+    "brier": {
+     "value": 0.12308583303524281,
+     "ci95": [
+      0.1166231741201387,
+      0.12949306251386217
+     ],
+     "n": 6523
+    },
+    "reliability": {
+     "bins": [
+      {
+       "lo": 0,
+       "hi": 0.1,
+       "n": 1,
+       "mean_pred": 0.0,
+       "observed": 1.0
+      },
+      {
+       "lo": 0.3,
+       "hi": 0.4,
+       "n": 1085,
+       "mean_pred": 0.3333333333333333,
+       "observed": 0.3271889400921659
+      },
+      {
+       "lo": 0.6,
+       "hi": 0.7,
+       "n": 999,
+       "mean_pred": 0.6666666666666665,
+       "observed": 0.6066066066066066
+      },
+      {
+       "lo": 0.9,
+       "hi": 1.0001,
+       "n": 4438,
+       "mean_pred": 1.0,
+       "observed": 0.9276701216764308
+      }
+     ],
+     "ece": 0.05958403597526698
+    }
+   },
+   "old_history_rule": {
+    "precision_when_it_says_offered": {
+     "value": 0.7785955228457528,
+     "ci95": [
+      0.7655950979685636,
+      0.7925698118960504
+     ],
+     "n": 6522
+    },
+    "share_of_placed_cells_it_calls_offered": 0.9998466963053809,
+    "note": "the old rule (>=1 of the last 3 same-quarter occurrences) applied to the placed (course, quarter) cells"
+   },
+   "base_rate_offered": 0.7786294649701058,
+   "n_cells": 6523
+  },
+  "test_only": {
+   "main": {
+    "brier": {
+     "value": 0.12000125744197221,
+     "ci95": [
+      0.1107959387849811,
+      0.1301935150616835
+     ],
+     "n": 3382
+    },
+    "reliability": {
+     "bins": [
+      {
+       "lo": 0.2,
+       "hi": 0.3,
+       "n": 211,
+       "mean_pred": 0.2,
+       "observed": 0.24644549763033174
+      },
+      {
+       "lo": 0.3,
+       "hi": 0.4,
+       "n": 155,
+       "mean_pred": 0.3,
+       "observed": 0.3935483870967742
+      },
+      {
+       "lo": 0.4,
+       "hi": 0.5,
+       "n": 99,
+       "mean_pred": 0.39999999999999997,
+       "observed": 0.25252525252525254
+      },
+      {
+       "lo": 0.5,
+       "hi": 0.6,
+       "n": 307,
+       "mean_pred": 0.5315473713355049,
+       "observed": 0.5895765472312704
+      },
+      {
+       "lo": 0.6,
+       "hi": 0.7,
+       "n": 257,
+       "mean_pred": 0.6372499688715952,
+       "observed": 0.708171206225681
+      },
+      {
+       "lo": 0.7,
+       "hi": 0.8,
+       "n": 354,
+       "mean_pred": 0.7501170762711865,
+       "observed": 0.7937853107344632
+      },
+      {
+       "lo": 0.8,
+       "hi": 0.9,
+       "n": 1387,
+       "mean_pred": 0.8643033410237924,
+       "observed": 0.9199711607786589
+      },
+      {
+       "lo": 0.9,
+       "hi": 1.0001,
+       "n": 612,
+       "mean_pred": 0.9228869607843138,
+       "observed": 0.9689542483660131
+      }
+     ],
+     "ece": 0.05789613128326431
+    }
+   },
+   "laplace": {
+    "brier": {
+     "value": 0.14426966292134832,
+     "ci95": [
+      0.13788034737857832,
+      0.15003489511616327
+     ],
+     "n": 3382
+    },
+    "reliability": {
+     "bins": [
+      {
+       "lo": 0.1,
+       "hi": 0.2,
+       "n": 1,
+       "mean_pred": 0.1,
+       "observed": 1.0
+      },
+      {
+       "lo": 0.2,
+       "hi": 0.3,
+       "n": 255,
+       "mean_pred": 0.2,
+       "observed": 0.3333333333333333
+      },
+      {
+       "lo": 0.3,
+       "hi": 0.4,
+       "n": 258,
+       "mean_pred": 0.3,
+       "observed": 0.5658914728682171
+      },
+      {
+       "lo": 0.4,
+       "hi": 0.5,
+       "n": 219,
+       "mean_pred": 0.39999999999999997,
+       "observed": 0.5799086757990868
+      },
+      {
+       "lo": 0.5,
+       "hi": 0.6,
+       "n": 240,
+       "mean_pred": 0.5,
+       "observed": 0.6458333333333334
+      },
+      {
+       "lo": 0.6,
+       "hi": 0.7,
+       "n": 207,
+       "mean_pred": 0.5999999999999998,
+       "observed": 0.7053140096618358
+      },
+      {
+       "lo": 0.7,
+       "hi": 0.8,
+       "n": 206,
+       "mean_pred": 0.7000000000000001,
+       "observed": 0.6990291262135923
+      },
+      {
+       "lo": 0.8,
+       "hi": 0.9,
+       "n": 341,
+       "mean_pred": 0.7999999999999998,
+       "observed": 0.7917888563049853
+      },
+      {
+       "lo": 0.9,
+       "hi": 1.0001,
+       "n": 1655,
+       "mean_pred": 0.9000000000000002,
+       "observed": 0.9528700906344411
+      }
+     ],
+     "ece": 0.08580721466587805
+    }
+   },
+   "hist": {
+    "brier": {
+     "value": 0.12990341021092058,
+     "ci95": [
+      0.12077070238806939,
+      0.1381526819557503
+     ],
+     "n": 3382
+    },
+    "reliability": {
+     "bins": [
+      {
+       "lo": 0,
+       "hi": 0.1,
+       "n": 1,
+       "mean_pred": 0.0,
+       "observed": 1.0
+      },
+      {
+       "lo": 0.3,
+       "hi": 0.4,
+       "n": 478,
+       "mean_pred": 0.3333333333333333,
+       "observed": 0.3158995815899582
+      },
+      {
+       "lo": 0.6,
+       "hi": 0.7,
+       "n": 482,
+       "mean_pred": 0.6666666666666665,
+       "observed": 0.6182572614107884
+      },
+      {
+       "lo": 0.9,
+       "hi": 1.0001,
+       "n": 2421,
+       "mean_pred": 1.0,
+       "observed": 0.909128459314333
+      }
+     ],
+     "ece": 0.07470924502266899
+    }
+   },
+   "old_history_rule": {
+    "precision_when_it_says_offered": {
+     "value": 0.7837917775805975,
+     "ci95": [
+      0.7642137899710678,
+      0.8075072184793071
+     ],
+     "n": 3381
+    },
+    "share_of_placed_cells_it_calls_offered": 0.9997043169722057,
+    "note": "the old rule (>=1 of the last 3 same-quarter occurrences) applied to the placed (course, quarter) cells"
+   },
+   "base_rate_offered": 0.7838557066824364,
+   "n_cells": 3382
+  }
+ }
+}
