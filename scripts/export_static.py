@@ -6,13 +6,14 @@ Writes (relative to site/):
   data/planner.json               majors, prerequisite trees, offering probabilities and GPA forecasts for site/engine.js
   data/degrees.json               requirement sheets, GE tags and registration limits for site/degree.js (unitree/etl/degrees.py)
   data/instructors.json           instructor grade gaps (scripts/instructor_grades.py)
+  data/schedule.json              published schedule, seat counts and how often courses fill (scripts/update_schedule.py)
   data/courses/index.json         [course_id, title, units] for the search box
   data/courses/<SUBJECT>.json     course records, loaded on demand (course-level aggregates only)
   data/courses/search_text.json   prerequisite text for search, loaded on demand
   data/results.json               measured numbers from reports/*.json, each labelled with its source file
   data/manifest.json              counts and source files
 
-No course descriptions, sections or student rows are written. Instructor names appear only in instructors.json."""
+No course descriptions, discussion sections, rooms or student rows are written. Names appear only in instructors.json and schedule.json."""
 from __future__ import annotations
 
 import argparse
@@ -205,7 +206,7 @@ def export_courses(out: Path, extra: set) -> dict:
 def build_results() -> dict:
     """Every number on the Results page is composed here from reports/*.json (the same artifacts the README uses)."""
     R = {n: load_report(n) for n in ("pipeline", "offering", "offering_union_check", "gpa_forecast", "grades", "planner",
-                                     "prereq_eval", "prereq_auto_eval", "schedule_risk", "external_checks", "degree_planner", "instructor_grades")}
+                                     "prereq_eval", "prereq_auto_eval", "schedule_risk", "external_checks", "degree_planner", "instructor_grades", "schedule", "finish_dates")}
     n_ = lambda x: f"{int(x):,}"  # noqa: E731
     sections, headline = [], []
 
@@ -292,18 +293,26 @@ def build_results() -> dict:
         sections.append(dict(id="parser", title="Prerequisite parser accuracy", source=src,
                              table=dict(columns=["Parser", "Split", "n", "Exact match % [95% CI]", "Relation F1 [95% CI]", "Leaf F1 [95% CI]", "Attribute accuracy"], rows=rows), notes=notes))
 
-    dp = R["degree_planner"]
+    dp, fd = R["degree_planner"], R["finish_dates"]
     if dp:
         src, one, two = "reports/degree_planner.json", dp["groups"]["single"], dp["groups"]["double"]
         headline.append(dict(label="Full majors with a complete four-year plan", value=f"{one['complete']} of {one['plans']}",
                              sub=f"majors, general education, units and prerequisites; plans of any length for {n_(two['complete'])} of {n_(two['plans'])} random double majors", source=src))
-        names = [("single", "Every full major, four-year target"), ("double", "Random double majors"), ("partway", "Random students partway through"),
-                 ("refusals", "Students who refuse a quarter of the suggestions"), ("grades", "Every full major, higher past grades preferred")]
+        names = [("single", "Every full major, four-year target"), ("double", "Random double majors"), ("partway", "Random students partway through, on the published schedule"), ("enrolled", "Students already enrolled in 3 to 5 classes of the published quarter"),
+                 ("choices", "Students who place classes themselves, set units for single quarters or pick a graduation quarter"), ("refusals", "Students who refuse a quarter of the suggestions"), ("transfer", "Transfer students with 105 units, one per major"), ("grades", "Every full major, higher past grades preferred")]
         used = one["sources"]
         sections.append(dict(id="degree", title="Full-degree planner", source=src, table=dict(columns=["Students", "Plans", "Complete"], rows=[[lab, n_(dp["groups"][k]["plans"]), n_(dp["groups"][k]["complete"])] for k, lab in names]),
                              notes=["Every plan is re-checked by separate code for prerequisite order, offerings, unit caps, each major's requirements, general education and unit totals. It is not UCSB's degree audit.",
                                     f"{one['advisor']} majors include a requirement whose sheet names no courses. The plan holds units for it and says to ask an advisor.",
-                                    f"{n_(used.get('assumed', 0))} of {n_(sum(used.values()))} placed courses are assumed to run because grade records do not show them. The planner labels each one."]))
+                                    f"{n_(used.get('assumed', 0))} of {n_(sum(used.values()))} placed courses are assumed to run because grade records do not show them. The planner labels each one."]
+                             + ([f"Finish dates, checked with an exact solver on {n_(fd['students'])} simulated plans: {n_(fd['earliest_by_units'] + fd['earliest_proved_by_solver'])} provably finish as early as their courses allow, and {n_(fd['could_finish_a_quarter_sooner'])} could end a quarter sooner. Other course choices are not ruled out."] if fd else [])))
+
+    sc = R["schedule"]
+    if sc:
+        f = sc["filled_later_by_history"]
+        sections.append(dict(id="full", title="Do classes that fill keep filling?", source="reports/schedule.json", table=dict(columns=["In earlier quarters", "Courses", f"Full in {qlabel(sc['tested_on'])}"], rows=[
+            [lab, n_(f[k]["courses"]), pct(f[k]["filled"], 0)] for k, lab in (("usually", "Full at least two thirds of the time"), ("sometimes", "Full sometimes"), ("never", "Never full"))]),
+            notes=[f"Full means at least {100 * sc['definition']['full_share_of_seats']:.0f}% of lecture seats taken. Classes under {sc['definition']['min_seats']} seats are left out. Counts are from the end of each quarter, so they do not show how fast a class filled."]))
 
     p = R["planner"]
     if p:
@@ -428,12 +437,13 @@ def main(argv=None) -> int:
     d = API.D()
 
     data = planner_data(d)
-    sheets, people = degrees.build(), (out / "instructors.json").read_bytes()   # read before the old files are removed
+    sheets, kept = degrees.build(), {f: (out / f).read_bytes() for f in ("instructors.json", "schedule.json")}   # read before the old files are removed
     if out.exists():
         shutil.rmtree(out)
     size = dump(out / "planner.json", data)
     dump(out / "degrees.json", sheets)
-    (out / "instructors.json").write_bytes(people)
+    for f, b in kept.items():
+        (out / f).write_bytes(b)
     cinfo = export_courses(out, {c for c in d.known if c not in d.catalog and c in {x for t in d.trees.values() for x in course_ids(t)}})
     res = build_results()
     dump(out / "results.json", res)

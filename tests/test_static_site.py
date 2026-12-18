@@ -42,7 +42,7 @@ def test_index_and_assets_exist():
 
 def test_no_absolute_or_cdn_urls_in_code():
     for n in ("app.js", "engine.js", "degree.js", "worker.js", "style.css"):
-        t = (SITE / n).read_text()
+        t = (SITE / n).read_text().replace('href="https://duels.ucsb.edu/petitions/course-load-change"', "")      # a link to follow, not a resource to load
         assert "http://" not in t and "https://" not in t
         assert not re.search(r"""fetch\(\s*['"`]/""", t)
 

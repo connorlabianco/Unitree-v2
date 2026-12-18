@@ -38,7 +38,7 @@ def _headers() -> dict:
     return {"ucsb-api-key": key, "ucsb-api-version": "3.0", "accept": "application/json"}
 
 
-def fetch_quarter(quarter: str, depts: list[str] | None = None) -> list[dict]:
+def fetch_quarter(quarter: str, depts: list[str] | None = None, folder: str | None = None) -> list[dict]:
     """All classes of a quarter (optionally one department), paged. Verified against the API's `total`:
     paging must return exactly `total` distinct classes, otherwise we raise instead of silently dropping rows."""
     out, page, total = [], 1, 0
@@ -46,7 +46,7 @@ def fetch_quarter(quarter: str, depts: list[str] | None = None) -> list[dict]:
         params = dict(quarter=quarter, pageNumber=page, pageSize=PAGE_SIZE, includeClassSections="true")
         if depts:
             params["deptCode"] = depts[0]  # the API honours one department per call (comma lists are ignored)
-        d = cached_json(C.RAW / "ucsb_api", BASE, params=params, headers=_headers())
+        d = cached_json(C.RAW / "ucsb_api" / (folder or ""), BASE, params=params, headers=_headers())
         classes = d.get("classes") or []
         out += classes
         total = d.get("total") or 0

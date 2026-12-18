@@ -31,6 +31,7 @@ Without Docker, use Python 3.11+ and a Postgres at `DATABASE_URL`: `pip install 
 ```bash
 python -m unitree.etl.degrees              # requirement sheets and GE tags from the public catalog, no key
 python scripts/instructor_grades.py        # instructor grade gaps from public grade records
+python scripts/update_schedule.py          # published schedule and seat counts, needs a UCSB API key
 python scripts/check_degree_planner.py     # re-check the planner
 ```
 
@@ -52,7 +53,7 @@ python scripts/check_degree_planner.py     # re-check the planner
 - Prerequisite labels are LLM-written, not human-verified.
 - Degree plans read 2026-27 requirement sheets from the catalog. Rules written as prose were transcribed by hand in `unitree/etl/degree_rules.py` and have not been checked by UCSB. Unit limits inside some elective lists are not enforced. The Python API reads only the structured part of each sheet and reports what it skipped.
 - Class standing and consent are shown but not checked. The degree planner avoids general education and elective courses that are closed to the student's major. It assumes the Entry Level Writing requirement is met. Courses with no history are assumed to run when a plan needs them, and the plan says so.
-- The live web app predicts offerings for every quarter and does not use UCSB's published schedule.
+- Seat counts are from the day the schedule was downloaded. Only lecture times are checked for clashes, not discussion sections. Quarters that are not published yet use predictions.
 - The plan checker shares helper functions with the planner and is not UCSB's degree audit.
 
 ## Data sources and terms

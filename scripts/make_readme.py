@@ -189,12 +189,30 @@ def degree() -> str:
     g, cat = d["groups"], d["catalog"]
     one, src = g["single"], g["single"]["sources"]
     placed = sum(src.values())
-    names = [("single", "Every full major, four-year target"), ("double", "Random double majors"), ("partway", "Random students partway through, some with two majors"), ("refusals", "Students who refuse a quarter of the suggestions"), ("grades", "Every full major, higher past grades preferred")]
-    return ("The web app plans a whole degree: up to three majors, general education, 180 units (184 with a language course, or the engineering total), 60 upper-division units, the 8-unit limit on upper-division courses shared by two majors, electives and a target graduation quarter. Students can mark courses as taken, refuse a suggestion or swap it.\n\n"
+    names = [("single", "Every full major, four-year target"), ("double", "Random double majors"), ("partway", "Random students partway through, some with two majors, on the published schedule"), ("enrolled", "Students already enrolled in 3 to 5 classes of the published quarter"), ("choices", "Students who place classes themselves, set units for single quarters or pick a graduation quarter"), ("refusals", "Students who refuse a quarter of the suggestions"), ("transfer", "Transfer students with 105 units, one per major"), ("grades", "Every full major, higher past grades preferred")]
+    return ("The web app plans a whole degree: up to three majors, general education, 180 units (184 with a language course, or the engineering total), 60 upper-division units, the 8-unit limit on upper-division courses shared by two majors, electives and a target graduation quarter. Transfer students enter their units (up to 105) and can mark general education as done, which leaves American History and Institutions as IGETC does. By default their lower-division major courses and prerequisites are treated as done. Students can mark courses as taken, refuse a suggestion or swap it.\n\nStudents enter the classes they are enrolled in and the plan is built around them. An enrolled class stays even if it is full, restricted or missing a prerequisite on record. They can also put any class in any quarter, by name or by dragging it, and set the units of a single quarter. The plan is rebuilt around those choices and says what to check about them. When a graduation quarter does not fit, the app says why and offers changes it has tested.\n\n"
             + table(["Students", "Plans", "Complete"], [[lab, n(g[k]["plans"]), n(g[k]["complete"])] for k, lab in names])
-            + f"\nA plan is complete when a separate checker confirms prerequisite order, offerings, unit caps, every requirement of every major, general education and unit totals. The checker shares data and prerequisite logic with the planner, and is not UCSB's degree audit. Tests also damage plans on purpose to confirm it notices.\n\n"
+            + "\nA plan is complete when a separate checker confirms prerequisite order, offerings, unit caps, every requirement of every major, general education and unit totals. The checker shares data and prerequisite logic with the planner, and is not UCSB's degree audit. Tests also damage plans on purpose to confirm it notices.\n\n"
+            + finish_dates() +
             f"The {cat['programs']} catalog programs are {cat['full']} full majors, {cat['pre_majors']} pre-majors and {cat['without_requirements']} College of Creative Studies majors without structured requirements. {one['advisor']} majors include at least one requirement whose sheet names no courses; the plan holds units for it and says to ask an advisor. "
             f"Of {n(placed)} courses placed in the single-major plans, {pct(src['model'] / placed)} rest on the offering model, {pct(src['history'] / placed)} on a pattern in recent years, and {pct(src.get('assumed', 0) / placed)} are assumed to run because grade records do not show them. The app labels each one. Run `python scripts/check_degree_planner.py` to repeat this.\n")
+
+
+def finish_dates() -> str:
+    f = j("finish_dates")
+    sure = f["earliest_by_units"] + f["earliest_proved_by_solver"]
+    undecided = f" and {n(f['undecided'])} could not be decided" if f["undecided"] else ""
+    return (f"Finish dates are checked with an exact solver (OR-Tools CP-SAT). Of {n(f['students'])} simulated plans, {n(sure)} ({pct(sure / f['students'])}) provably finish as early as their courses allow: {n(f['earliest_by_units'])} because the units alone need that long, {n(f['earliest_proved_by_solver'])} proved by the solver. "
+            f"{n(f['could_finish_a_quarter_sooner'])} could end a quarter sooner{undecided}. The check keeps each plan's courses, so other course choices are not ruled out. Run `python scripts/check_finish_dates.py` to repeat it.\n\n")
+
+
+def schedule() -> str:
+    s = j("schedule")
+    f, q = s["filled_later_by_history"], sorted(s["published"])[0]
+    return (f"For quarters UCSB has published, plans use the real schedule from the UCSB API instead of predictions: lecture times are checked for clashes and each class shows who teaches it. Full classes are flagged but stay in the plan, because the student may already be enrolled. Students can move one later or leave them all out. On {s['as_of']}, {qlabel(q)} listed {n(s['all_classes'][q])} classes, {n(s['published'][q])} of them undergraduate. Of those, {n(s['full_on_download_day'][q])} had no open lecture seats, and they held {pct(s['share_of_enrollment_in_full_classes'][q], 0)} of undergraduate enrollment. Every class on the schedule can be searched, entered as enrolled and counted.\n\n"
+            f"Three years of enrollment show which courses tend to fill. Plans take those earlier when nothing more important decides. Courses that filled in earlier quarters were more likely to fill in {qlabel(s['tested_on'])}:\n\n"
+            + table(["In earlier quarters", "Courses", f"Full in {qlabel(s['tested_on'])}"], [[lab, n(f[k]["courses"]), pct(f[k]["filled"], 0)] for k, lab in (("usually", "Full at least two thirds of the time"), ("sometimes", "Full sometimes"), ("never", "Never full"))])
+            + f"\nFull means at least {pct(s['definition']['full_share_of_seats'], 0)} of lecture seats taken by the end of the quarter, so this does not show how fast a class filled. Refresh it with `python scripts/update_schedule.py`, which needs a UCSB API key.\n")
 
 
 def instructors() -> str:
@@ -266,7 +284,7 @@ def build(coverage: list[dict]) -> str:
     cov = table(["Measure", "Value"], [[r["measure"], r["value"]] for r in coverage])
     parts = [(ROOT / "docs/readme_head.md").read_text()]
     for title, body in [("Data coverage", cov), ("Prerequisite parsing", prereq()), ("Offering prediction", offering()), ("GPA forecasting", gpa()), ("Grade statistics", grades()), ("Instructor grade gaps", instructors()),
-                        ("Full-degree planner", degree()), ("Major-course planner", planner()), ("Schedule risk", schedule_risk()), ("Data check", freshness()), ("Pipeline", pipeline()), ("Engineering", engineering())]:
+                        ("Full-degree planner", degree()), ("Published schedule and full classes", schedule()), ("Major-course planner", planner()), ("Schedule risk", schedule_risk()), ("Data check", freshness()), ("Pipeline", pipeline()), ("Engineering", engineering())]:
         parts.append(f"## {title}\n\n{body}")
     parts.append((ROOT / "docs/readme_tail.md").read_text())
     txt = "\n\n".join(x.strip("\n") for x in parts) + "\n"

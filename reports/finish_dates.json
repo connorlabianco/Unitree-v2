@@ -1,0 +1,11 @@
+{
+ "students": 1278,
+ "unit_limits": [
+  18,
+  21
+ ],
+ "earliest_by_units": 1156,
+ "earliest_proved_by_solver": 101,
+ "could_finish_a_quarter_sooner": 21,
+ "undecided": 0
+}

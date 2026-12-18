@@ -1,0 +1,52 @@
+{
+ "as_of": "2026-12-17",
+ "past_quarters": [
+  "20234",
+  "20241",
+  "20242",
+  "20243",
+  "20244",
+  "20251",
+  "20252",
+  "20253",
+  "20254",
+  "20261",
+  "20262",
+  "20263",
+  "20264"
+ ],
+ "published": {
+  "20271": 1519
+ },
+ "all_classes": {
+  "20271": 2312
+ },
+ "share_of_enrollment_in_full_classes": {
+  "20271": 0.5523375335574527
+ },
+ "full_on_download_day": {
+  "20271": 596
+ },
+ "courses_with_fill_history": 4315,
+ "usually_fill": 387,
+ "tested_on": "20264",
+ "filled_later_by_history": {
+  "never": {
+   "courses": 613,
+   "filled": 0.06688417618270799
+  },
+  "sometimes": {
+   "courses": 390,
+   "filled": 0.3487179487179487
+  },
+  "usually": {
+   "courses": 117,
+   "filled": 0.5470085470085471
+  }
+ },
+ "definition": {
+  "full_share_of_seats": 0.95,
+  "min_seats": 10,
+  "usually": "full in at least two thirds of at least two past quarters"
+ }
+}

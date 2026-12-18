@@ -2,8 +2,10 @@
 
     python scripts/check_degree_planner.py      # writes reports/degree_planner.json
 
-Groups: every full major from scratch with a four-year target, random double majors, students partway through, students who refuse a
-quarter of the suggested courses, and the higher-grades preference. A plan counts as complete when Degree.check finds no error. That
+Groups: every full major from scratch with a four-year target, random double majors, students partway through (starting in the published
+quarter, half of them leaving out full classes), students already enrolled in classes of that quarter, students who
+place classes in quarters of their choice and set units for some quarters, students who refuse a quarter of the suggested courses, transfer
+students, and the higher-grades preference. A plan counts as complete when Degree.check finds no error. That
 check works from the plan's own list of which course meets which requirement and shares data and prerequisite logic with the planner."""
 from __future__ import annotations
 
@@ -17,8 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RUN_JS = r"""
 const fs = require('fs'), site = process.argv[1], N = +process.argv[2];
 const E = require(site + '/engine.js'), G = require(site + '/degree.js'), read = (f) => JSON.parse(fs.readFileSync(`${site}/data/${f}.json`));
-const D = G.load(E.load(read('planner')), read('degrees'));
-let seed = 12345;
+const D = G.load(E.load(read('planner')), read('degrees'), read('schedule')), NOW = Object.keys(D.published).sort()[0] || '20271';
+let seed = 12345, run = 0;
+const SEATS = Object.entries(D.published[NOW]).map(([c, ls]) => [c, run += ls.reduce((a, x) => a + x[2], 0)]);
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }, pick = (x) => x[Math.floor(rnd() * x.length)];
 const M = [...D.majors.values()].filter((m) => m.sections.some((s) => s.kind === 'ud')), ids = (p) => p.quarters.flatMap((q) => q.items).filter((x) => x.id);
 const base = {start: '20274', maxUnits: 18, met: {B: 1}, taken: []}, pairOf = () => { for (;;) { const a = pick(M), b = pick(M); if (!a.dept.some((x) => b.dept.includes(x))) return [a.id, b.id]; } };
@@ -26,10 +29,26 @@ const groups = {
   single: [M.length, (i) => ({...base, majors: [M[i].id], finish: '20312'})],
   double: [N, () => ({...base, majors: pairOf()})],
   partway: [N, () => {
-    const majors = rnd() < 0.3 ? pairOf() : [pick(M).id], p = G.plan(D, {...base, majors, start: '20244'}), k = Math.floor(rnd() * 9);
-    return {...base, majors, start: '20271', taken: [...new Set(p.quarters.slice(0, k).flatMap((q) => q.items).filter((x) => x.id).map((x) => x.id))], otherUnits: pick([0, 0, 12, 24])};
+    const majors = rnd() < 0.3 ? pairOf() : [pick(M).id], p = G.plan(D, {...base, majors, start: '20244', quick: true}), k = Math.floor(rnd() * 9);
+    return {...base, majors, start: NOW, taken: [...new Set(p.quarters.slice(0, k).flatMap((q) => q.items).filter((x) => x.id).map((x) => x.id))], otherUnits: pick([0, 0, 12, 24]), skipFull: rnd() < 0.5};
+  }],
+  enrolled: [N, () => {                                                  // partway, and registered for real classes of the published quarter, drawn by how many students are in them
+    const majors = rnd() < 0.3 ? pairOf() : [pick(M).id], p = G.plan(D, {...base, majors, start: '20244', quick: true}), k = Math.floor(rnd() * 8), enrolled = new Set();
+    for (let want = 3 + Math.floor(rnd() * 3); enrolled.size < want;) { let at = rnd() * SEATS[SEATS.length - 1][1]; enrolled.add(SEATS.find((x) => x[1] >= at)[0]); }
+    return {...base, majors, start: NOW, taken: [...new Set(p.quarters.slice(0, k).flatMap((q) => q.items).filter((x) => x.id).map((x) => x.id))], enrolled: [...enrolled]};
+  }],
+  choices: [N, () => {                                                   // any class in any quarter, units for single quarters, a graduation quarter, every unit limit
+    const majors = rnd() < 0.3 ? pairOf() : [pick(M).id], p = G.plan(D, {...base, majors, start: '20244', quick: true}), k = Math.floor(rnd() * 9), quarters = G.quartersFrom(NOW, 10, true), pins = {}, loads = {};
+    const later = p.quarters.slice(k).flatMap((q) => q.items).filter((x) => x.id).map((x) => x.id), known = [...D.d.known];
+    for (let j = 1 + Math.floor(rnd() * 4); j > 0; j--) pins[rnd() < 0.6 && later.length ? pick(later) : pick(known)] = pick(quarters);
+    for (let j = Math.floor(rnd() * 3); j > 0; j--) loads[pick(quarters)] = 4 * Math.floor(rnd() * 8);
+    return {...base, majors, start: NOW, taken: [...new Set(p.quarters.slice(0, k).flatMap((q) => q.items).filter((x) => x.id).map((x) => x.id))], pins, loads, maxUnits: pick([15, 18, 21, G.AUTO]), finish: rnd() < 0.5 ? pick(quarters.slice(3).filter((q) => q[4] !== '3')) : ''};
   }],
   refusals: [N, () => { const majors = [pick(M).id], p = G.plan(D, {...base, majors}); return {...base, majors, rejected: ids(p).filter((x) => !x.required && rnd() < 0.25).map((x) => x.id)}; }],
+  transfer: [M.length, (i) => {                                          // 105 units, GE done, and most lower-division major courses already taken elsewhere
+    const majors = [M[i].id], p = G.plan(D, {...base, majors}), prep = ids(p).filter((x) => x.majors.length && !x.upper && rnd() < 0.8).map((x) => x.id);
+    return {...base, majors, start: NOW, taken: prep, credited: prep, otherUnits: 105, met: {all: 1}};
+  }],
   grades: [M.length, (i) => ({...base, majors: [M[i].id], objective: 'gpa', maxUnits: pick([14, 16, 20]), summer: rnd() < 0.3})],
 };
 const out = {majors: M.length, groups: {}}, times = [];
@@ -46,6 +65,12 @@ for (const [name, [n, make]] of Object.entries(groups)) {
       g.sources = g.sources || {}; for (const x of ids(p)) g.sources[x.source] = (g.sources[x.source] || 0) + 1;
       (g.units = g.units || []).push(p.totals.units);
     }
+    if (name === 'enrolled') {
+      const first = p.quarters[0].items.filter((x) => x.enrolled).map((x) => x.id), asked = [...new Set(profile.enrolled.map((c) => G.countsAs(D, c)))].filter((c) => !p.profile.taken.has(c));
+      g.classes = (g.classes || 0) + asked.length; g.kept = (g.kept || 0) + asked.filter((c) => first.includes(c)).length; g.full_kept = (g.full_kept || 0) + asked.filter((c) => G.isFull(D, c, NOW) && first.includes(c)).length;
+    }
+    if (name === 'choices') for (const [c, q] of Object.entries(p.profile.pins)) { g.placed = (g.placed || 0) + 1; g.stayed = (g.stayed || 0) + (p.quarters.some((z) => z.quarter === q && z.items.some((x) => x.id === c)) ? 1 : 0); }
+    if (name === 'transfer') g.two_years = (g.two_years || 0) + (p.quarters.filter((q) => q.quarter[4] !== '3').length <= 6 ? 1 : 0);
     if (name === 'double') { const s = p.shared[0].units; g.max_shared = Math.max(g.max_shared || 0, s); g.over_200 = (g.over_200 || 0) + (p.totals.units > 200 ? 1 : 0); }
   }
   if (g.units) { g.units.sort((a, b) => a - b); g.units = {median: g.units[g.units.length >> 1], max: g.units[g.units.length - 1]}; }

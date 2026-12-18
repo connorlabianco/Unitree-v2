@@ -8,12 +8,12 @@
    "nonblank_lines": 4640
   },
   "scripts": {
-   "files": 20,
-   "nonblank_lines": 2341
+   "files": 22,
+   "nonblank_lines": 2609
   },
   "tests": {
    "files": 16,
-   "nonblank_lines": 969
+   "nonblank_lines": 1069
   },
   "frontend": {
    "files": 3,
@@ -24,7 +24,7 @@
    "nonblank_lines": 169
   }
  },
- "tests_collected": 114,
+ "tests_collected": 124,
  "database": {
   "size_mb": 278.6,
   "tables": 16,
