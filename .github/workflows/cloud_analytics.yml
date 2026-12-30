@@ -3,10 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "validate: offline; seed: R2 only; collect: live fetch; preview/production: publish dashboard"
+        description: "validate: offline; seed: R2 only; collect: live fetch; preview/production: existing Worker version"
         type: choice
         options: [validate, seed, collect, preview, production]
         default: validate
+      approved_version:
+        description: "For production only: exact reviewed Worker version UUID from preview"
+        type: string
+        required: false
   schedule:
     - cron: '17 15 * * *'
 permissions:
@@ -56,6 +60,7 @@ jobs:
       - name: Install open-source dependencies
         run: python -m pip install "pyarrow==25.0.1" "pandas>=2.2,<3" "requests>=2.31" "tenacity>=8.2" "pyspark==4.0.5" "psycopg[binary]>=3.1" "boto3>=1.36,<2"
       - run: python -m unittest discover -s tests -p test_cloud.py -v
+      - run: python -m unittest discover -s tests -p test_worker_site.py -v
       - name: Offline cloud-runner smoke test (no secrets)
         if: env.JOB_MODE == 'validate'
         run: python -m analytics.cloud_job --mode validate --spark --postgres-port 5432
@@ -77,15 +82,32 @@ jobs:
         if: env.JOB_MODE == 'preview' || env.JOB_MODE == 'production' || (env.JOB_MODE == 'collect' && vars.UNITREE_AUTO_PUBLISH == 'true')
         with:
           node-version: '22'
-      - name: Publish only the dedicated analytics Pages project
+      - name: Prepare and preview verified existing asset-only Worker
         if: env.JOB_MODE == 'preview' || env.JOB_MODE == 'production' || (env.JOB_MODE == 'collect' && vars.UNITREE_AUTO_PUBLISH == 'true')
         env:
-          UNITREE_PAGES_APPROVED: ${{ vars.UNITREE_PAGES_APPROVED }}
+          UNITREE_WORKER_APPROVED: ${{ vars.UNITREE_WORKER_APPROVED }}
+          UNITREE_WORKER_NAME: ${{ vars.UNITREE_WORKER_NAME }}
+          UNITREE_SITE_URL: ${{ vars.UNITREE_SITE_URL }}
+          APPROVED_VERSION: ${{ inputs.approved_version }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.UNITREE_PAGES_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.UNITREE_WORKER_TOKEN }}
         run: |
-          test "$UNITREE_PAGES_APPROVED" = true
+          test "$UNITREE_WORKER_APPROVED" = true
           test -n "$CLOUDFLARE_API_TOKEN"
-          branch=main
-          if [ "$JOB_MODE" = preview ]; then branch=analytics-preview; fi
-          npx --yes wrangler@4 pages deploy analytics/output/cloud/public --project-name unitree-analytics --branch "$branch"
+          python -m analytics.worker_site --worker-name "$UNITREE_WORKER_NAME" --verify-live "$UNITREE_SITE_URL"
+          config=analytics/output/cloud/wrangler.worker.json
+          if [ "$JOB_MODE" = production ]; then
+            version="$(python -m analytics.worker_site --approved-version "$APPROVED_VERSION")"
+            npx --yes wrangler@4 versions deploy "${version}@100%" --config "$config" --yes
+          else
+            export WRANGLER_OUTPUT_FILE_PATH="$(mktemp)"
+            npx --yes wrangler@4 versions upload --config "$config"
+            version="$(python -m analytics.worker_site --worker-name "$UNITREE_WORKER_NAME" --version-file "$WRANGLER_OUTPUT_FILE_PATH")"
+            unset WRANGLER_OUTPUT_FILE_PATH
+            echo "Uploaded Worker version: $version"
+            if [ "$JOB_MODE" = collect ]; then
+              npx --yes wrangler@4 versions deploy "${version}@100%" --config "$config" --yes
+            else
+              echo "Preview version only; production traffic has not changed."
+            fi
+          fi
