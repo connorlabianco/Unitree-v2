@@ -35,6 +35,10 @@ python scripts/update_schedule.py          # published schedule and seat counts,
 python scripts/check_degree_planner.py     # re-check the planner
 ```
 
+## Capacity analytics (local)
+
+Build a validated dimensional warehouse and offline dashboard from existing published exports: `python -m analytics.refresh`. See [analytics architecture, KPI definitions, and Power BI handoff](docs/ANALYTICS.md). The optional PostgreSQL and Power BI integrations are separate from the production planner. For append-only daily captures and observation-to-observation changes, run `python -m analytics.history --refresh` and see [snapshot history](docs/HISTORY.md). Run `python -m analytics.collect` for local orchestration and verified, date-partitioned Parquet. See [local data engineering pipeline](docs/LAKE.md) for optional scheduling, PySpark and benchmarks.
+
 ## Repository layout
 
 | Path | Contents |

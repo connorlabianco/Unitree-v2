@@ -1,0 +1,38 @@
+// Create these one at a time in Power BI Desktop (Modeling > New measure).
+// Fact capacity measures
+Course Offerings = COUNTROWS(fact_capacity)
+
+Primary Lectures = SUM(fact_capacity[lecture_count])
+
+Enrollment Registrations = SUM(fact_capacity[enrolled_total])
+
+Reported Seats = SUM(fact_capacity[reported_seats])
+
+Comparable Enrollments = SUM(fact_capacity[enrolled_with_capacity])
+
+Weighted Seat Fill = DIVIDE([Comparable Enrollments], [Reported Seats])
+
+Full or Closed Offerings = SUM(fact_capacity[all_full_or_closed])
+
+Full or Closed Share = DIVIDE([Full or Closed Offerings], [Course Offerings])
+
+Reported Open Seats = SUM(fact_capacity[open_reported_seats])
+
+Zero Capacity Lectures = SUM(fact_capacity[zero_capacity_lectures])
+
+Over Capacity Lectures = SUM(fact_capacity[over_capacity_lectures])
+
+Enrollment Without Reported Capacity = [Enrollment Registrations] - [Comparable Enrollments]
+
+// History measures: do not use a term relationship or infer a historical time series.
+Courses With History = COUNTROWS(fact_fill_history)
+
+Observed Course Quarters = SUM(fact_fill_history[observed_quarters])
+
+Full Course Quarters = SUM(fact_fill_history[full_quarters])
+
+Historical Full Share = DIVIDE([Full Course Quarters], [Observed Course Quarters])
+
+Usually Full Courses = SUM(fact_fill_history[usually_full])
+
+Usually Full Share = DIVIDE([Usually Full Courses], [Courses With History])
