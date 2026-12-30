@@ -1,0 +1,12 @@
+relationship AutoDetected_9f1b1c71-b50d-4680-a6c7-7e8753351c16
+	fromColumn: fact_fill_history.course_id
+	toColumn: dim_course.course_id
+
+relationship AutoDetected_6cab6e87-b110-4e09-8109-bde90d8d3e69
+	fromColumn: fact_capacity.quarter_code
+	toColumn: dim_term.quarter_code
+
+relationship 25f4eb92-495e-2bbd-6d57-58a3bdcc576f
+	fromColumn: fact_capacity.course_id
+	toColumn: dim_course.course_id
+

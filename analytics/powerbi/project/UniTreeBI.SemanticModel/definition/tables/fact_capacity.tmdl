@@ -1,0 +1,205 @@
+table fact_capacity
+	lineageTag: 16a5e5ba-00a1-482a-81f9-91c3c2239987
+
+	measure 'Course Offerings' = ```
+			
+			        COUNTROWS(fact_capacity)
+			```
+		formatString: #,0
+		lineageTag: 9de0b407-82f8-4073-9810-13da3de14554
+
+	measure 'Enrollment Registrations' = ```
+			
+			        SUM(fact_capacity[enrolled_total])
+			```
+		formatString: #,0
+		lineageTag: d23b6824-e1a2-4365-a709-42e577b002a1
+
+	measure 'Reported Seats' = ```
+			
+			        SUM(fact_capacity[reported_seats])
+			```
+		formatString: #,0
+		lineageTag: c27c8eb2-9ec6-493f-98da-9f3bd7e1a12b
+
+	measure 'Weighted Seat Fill' = ```
+			
+			        DIVIDE(
+			            SUM(fact_capacity[enrolled_with_capacity]),
+			            [Reported Seats]
+			        )
+			```
+		formatString: 0.0%
+		lineageTag: 71891cb7-5666-4262-90bd-e312c4886168
+
+	measure 'Full or Closed Offerings' = ```
+			
+			        SUM(fact_capacity[all_full_or_closed])
+			```
+		formatString: #,0
+		lineageTag: 28ce09c4-afb4-4d1d-9079-d7cad91e0c52
+
+	measure 'Reported Open Seats' = ```
+			
+			        SUM(fact_capacity[open_reported_seats])
+			```
+		formatString: #,0
+		lineageTag: d613c8ca-8e45-405e-9451-f63e936cc895
+
+	measure 'Schedule Snapshot' = MAX(fact_capacity[snapshot_date])
+		lineageTag: a2cd7188-0920-557b-8303-a5720a74da77
+
+	measure 'Blocked Enrollment' = IF([Full or Closed Offerings] > 0, CALCULATE([Enrollment Registrations], fact_capacity[all_full_or_closed] = 1))
+		formatString: #,0
+		lineageTag: 0e58bc2f-2d07-5b60-9a5a-caeebaabb09a
+
+	measure 'Blocked Reported Seats' = IF([Full or Closed Offerings] > 0, CALCULATE([Reported Seats], fact_capacity[all_full_or_closed] = 1))
+		formatString: #,0
+		lineageTag: f99d0510-92f6-5660-b105-c6c7c58183c3
+
+	measure 'Blocked Seat Fill' = IF([Full or Closed Offerings] > 0, CALCULATE([Weighted Seat Fill], fact_capacity[all_full_or_closed] = 1))
+		formatString: 0.0%
+		lineageTag: 7b3fc220-0778-5009-bd2a-d7d85e2341f0
+
+	measure 'Blocked Downstream References' = IF([Full or Closed Offerings] > 0, SELECTEDVALUE(dim_course[transitive_dependents]))
+		formatString: #,0
+		lineageTag: 4637c658-e870-593b-8256-164d16c21a2d
+
+	measure 'Zero Capacity Lectures' = SUM(fact_capacity[zero_capacity_lectures])
+		formatString: #,0
+		lineageTag: 2fe2cb78-665c-570d-a87c-d3d6aea73066
+
+	measure 'Over Capacity Lectures' = SUM(fact_capacity[over_capacity_lectures])
+		formatString: #,0
+		lineageTag: de2d9af1-b78d-51b8-bba5-b5968d6c997a
+
+	measure 'Capacity Top Subject Fill' =
+			VAR SubjectPool = FILTER(ALLSELECTED(dim_course[subject_code]), [Reported Seats] > 0)
+			VAR RankedSubjects = TOPN(12, SubjectPool, [Reported Seats], DESC, dim_course[subject_code], ASC)
+			RETURN IF(CONTAINS(RankedSubjects, dim_course[subject_code], SELECTEDVALUE(dim_course[subject_code])), [Weighted Seat Fill])
+		formatString: 0.0%
+		lineageTag: 1760ca90-3fb5-52cf-90fc-f894548183e2
+
+	column course_id
+		dataType: string
+		lineageTag: eb2ef8e3-f498-4c65-972f-d09f3cd4a9de
+		summarizeBy: none
+		sourceColumn: course_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_code
+		dataType: string
+		lineageTag: dc9c1fe1-9c49-4c3d-af49-98a33eec6dfe
+		summarizeBy: none
+		sourceColumn: quarter_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date
+		dataType: string
+		lineageTag: 32fb5e12-68f0-4e4a-b094-219aa47f292e
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column lecture_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 517485e8-bd53-43ce-be85-5fceb39065dc
+		summarizeBy: sum
+		sourceColumn: lecture_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column enrolled_total
+		dataType: int64
+		formatString: 0
+		lineageTag: 6a481d2f-bb9e-4a64-a5d0-71c2ca59ade6
+		summarizeBy: sum
+		sourceColumn: enrolled_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column reported_seats
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a92c330-b555-4ca8-ab70-f9066eb79b9f
+		summarizeBy: sum
+		sourceColumn: reported_seats
+
+		annotation SummarizationSetBy = Automatic
+
+	column enrolled_with_capacity
+		dataType: int64
+		formatString: 0
+		lineageTag: 03f4662b-7940-4b12-81aa-50e1b42b0891
+		summarizeBy: sum
+		sourceColumn: enrolled_with_capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	column zero_capacity_lectures
+		dataType: int64
+		formatString: 0
+		lineageTag: ee453b75-148f-4c6f-887f-b315628ee358
+		summarizeBy: sum
+		sourceColumn: zero_capacity_lectures
+
+		annotation SummarizationSetBy = Automatic
+
+	column over_capacity_lectures
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ff0961b-5a6b-40e9-a96f-03c73277efdd
+		summarizeBy: sum
+		sourceColumn: over_capacity_lectures
+
+		annotation SummarizationSetBy = Automatic
+
+	column closed_lectures
+		dataType: int64
+		formatString: 0
+		lineageTag: 46744d8e-06a7-496e-9e7c-b2b08ea91eb4
+		summarizeBy: sum
+		sourceColumn: closed_lectures
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_or_closed_lectures
+		dataType: int64
+		formatString: 0
+		lineageTag: 9325f104-28a1-4c19-bd95-b28524ad8b5b
+		summarizeBy: sum
+		sourceColumn: full_or_closed_lectures
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_reported_seats
+		dataType: int64
+		formatString: 0
+		lineageTag: 301a723c-08e0-4e9a-a612-53f6e38a2962
+		summarizeBy: sum
+		sourceColumn: open_reported_seats
+
+		annotation SummarizationSetBy = Automatic
+
+	column all_full_or_closed
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c6817bd-b3a5-4673-91e7-cf084b111972
+		summarizeBy: sum
+		sourceColumn: all_full_or_closed
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_capacity = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:55432", "unitree_analytics"),
+				    unitree_analytics_fact_capacity = Source{[Schema="unitree_analytics",Item="fact_capacity"]}[Data]
+				in
+				    unitree_analytics_fact_capacity
+

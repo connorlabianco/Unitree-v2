@@ -1,0 +1,115 @@
+table fact_fill_history
+	lineageTag: 8fdcb527-de44-44d2-8f2c-9d6af9f17d1e
+
+	measure 'Courses With History' = ```
+			
+			        COUNTROWS(fact_fill_history)
+			```
+		formatString: #,0
+		lineageTag: 45814e84-1f3f-4bd4-8c75-03b677b29eb6
+
+	measure 'Usually Full Courses' = ```
+			
+			        SUM(fact_fill_history[usually_full])
+			```
+		formatString: #,0
+		lineageTag: 476d0216-1145-4268-9d5c-46e37ae8f252
+
+	measure 'Historical Full Share' = ```
+			
+			        DIVIDE(
+			            SUM(fact_fill_history[full_quarters]),
+			            SUM(fact_fill_history[observed_quarters])
+			        )
+			```
+		formatString: 0.0%
+		lineageTag: 9557654b-301a-4dcb-98ec-0d5ed7045167
+
+	measure 'History Snapshot' = MAX(fact_fill_history[snapshot_date])
+		lineageTag: 0f8f2cbc-49dd-5f03-b7d7-ceb17930ce24
+
+	measure 'Observed Course Quarters' = SUM(fact_fill_history[observed_quarters])
+		formatString: #,0
+		lineageTag: 2b577ca6-98b5-566c-84cc-260934057326
+
+	measure 'Full Course Quarters' = SUM(fact_fill_history[full_quarters])
+		formatString: #,0
+		lineageTag: bf61d358-b927-54f2-bcf8-99a448a8ce23
+
+	measure 'Course Median Fill' = IF(HASONEVALUE(dim_course[course_id]), SELECTEDVALUE(fact_fill_history[median_fill_rate]))
+		formatString: 0.0%
+		lineageTag: 5ecae9ea-33f6-5f24-99c1-5bad8540b77b
+
+	measure 'Usually Full Flag' = IF([Courses With History] > 0 && HASONEVALUE(dim_course[course_id]), IF([Usually Full Courses] > 0, "Yes", "No"))
+		lineageTag: c34e070a-44d9-52ca-953e-56265d902808
+
+	measure 'History Top Subject Full Share' =
+			VAR SubjectPool = FILTER(ALLSELECTED(dim_course[subject_code]), [Observed Course Quarters] > 0)
+			VAR RankedSubjects = TOPN(12, SubjectPool, [Observed Course Quarters], DESC, dim_course[subject_code], ASC)
+			RETURN IF(CONTAINS(RankedSubjects, dim_course[subject_code], SELECTEDVALUE(dim_course[subject_code])), [Historical Full Share])
+		formatString: 0.0%
+		lineageTag: 305190d9-acae-5ecf-8ece-96a511ee907e
+
+	column course_id
+		dataType: string
+		lineageTag: be38231d-d636-4138-863a-c0b03064364e
+		summarizeBy: none
+		sourceColumn: course_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date
+		dataType: string
+		lineageTag: 93b3c052-a468-4d50-8fd5-bc20008e4772
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_quarters
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b343670-5dde-4e8c-bbbf-85e2bfffe37d
+		summarizeBy: sum
+		sourceColumn: full_quarters
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_quarters
+		dataType: int64
+		formatString: 0
+		lineageTag: 84111980-0494-4dc7-943b-33b0e73151d5
+		summarizeBy: sum
+		sourceColumn: observed_quarters
+
+		annotation SummarizationSetBy = Automatic
+
+	column median_fill_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 1aacacd6-17d8-4176-bf82-0c1bc782651d
+		summarizeBy: none
+		sourceColumn: median_fill_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column usually_full
+		dataType: int64
+		formatString: 0
+		lineageTag: 285929cd-8f4d-4c13-b15a-61f9835af2e4
+		summarizeBy: sum
+		sourceColumn: usually_full
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_fill_history = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:55432", "unitree_analytics"),
+				    unitree_analytics_fact_fill_history = Source{[Schema="unitree_analytics",Item="fact_fill_history"]}[Data]
+				in
+				    unitree_analytics_fact_fill_history
+
+	annotation PBI_ResultType = Table
+

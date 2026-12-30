@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "UniTreeBI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "03a7d323-cd99-4fb4-97a1-2b9cd8188da5"
+  }
+}
