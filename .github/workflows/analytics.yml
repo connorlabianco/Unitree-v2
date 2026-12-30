@@ -1,0 +1,42 @@
+name: analytics
+on:
+  push:
+    branches: [main]
+    paths: ['analytics/**', 'site/data/**', 'reports/schedule.json', 'unitree/ids.py', 'tests/test_analytics.py', 'tests/test_history.py', 'tests/analytics_dashboard.mjs', '.github/workflows/analytics.yml']
+  pull_request:
+    paths: ['analytics/**', 'site/data/**', 'reports/schedule.json', 'unitree/ids.py', 'tests/test_analytics.py', 'tests/test_history.py', 'tests/analytics_dashboard.mjs', '.github/workflows/analytics.yml']
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: analytics-ci
+          POSTGRES_DB: unitree_analytics
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d unitree_analytics"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: analytics-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m unittest discover -s tests -p test_analytics.py -v
+      - run: python -m unittest discover -s tests -p test_history.py -v
+      - run: python -m analytics.refresh
+      - run: python -m analytics.history
+      - run: python -m analytics.history --audit
+      - run: python -m analytics.history # idempotent append
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: node tests/analytics_dashboard.mjs "analytics/output/builds/$(python -c 'import json; print(json.load(open("analytics/output/latest.json"))["build_id"])')/dashboard.html"
+      - run: pip install 'psycopg[binary]>=3.1'
+      - run: python -m analytics.postgres
+      - run: python -m analytics.postgres # idempotent reload and cross-engine reconciliation
+      - run: python -m analytics.history_postgres
+      - run: python -m analytics.history_postgres # idempotent append and cross-engine reconciliation
