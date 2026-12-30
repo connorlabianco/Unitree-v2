@@ -33,6 +33,28 @@ class WorkerSiteTests(unittest.TestCase):
             self.assertEqual(verify_live("https://unitree.example.com",source,bundle,fetch=integrated),len(PROBE_FILES))
             with self.assertRaisesRegex(ValueError,"Existing Worker differs"):
                 verify_live("https://unitree.example.com",source,bundle,fetch=lambda _:b"unrelated site")
+            beacon = (
+                b'<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v123abc" '
+                b'integrity="sha512-' + b'A' * 86 + b'==" '
+                b"data-cf-beacon='\"PLACEHOLDER\"' "
+                b'crossorigin="anonymous"></script>\n'
+            ).replace(b'"PLACEHOLDER"', b'{"version":"2024.11.0","token":"'+b'0'*32+b'","r":1,"spa":2}')
+            def with_beacon(path):
+                body = original(path)
+                return body.replace(b"</body>", beacon+b"</body>") if not path else body
+            self.assertEqual(verify_live("https://unitree.example.com",source,bundle,fetch=with_beacon),len(PROBE_FILES))
+            def with_other_change(path):
+                return with_beacon(path).replace(b"Course explorer", b"Changed course explorer")
+            with self.assertRaisesRegex(ValueError,"Existing Worker differs"):
+                verify_live("https://unitree.example.com",source,bundle,fetch=with_other_change)
+            def wrong_host(path):
+                return with_beacon(path).replace(b"static.cloudflareinsights.com",b"example.org")
+            with self.assertRaisesRegex(ValueError,"Existing Worker differs"):
+                verify_live("https://unitree.example.com",source,bundle,fetch=wrong_host)
+            def changed_script(path):
+                return with_beacon(path) + (b"// changed" if path=="app.js" else b"")
+            with self.assertRaisesRegex(ValueError,"Existing Worker differs.*app.js"):
+                verify_live("https://unitree.example.com",source,bundle,fetch=changed_script)
             config=json.loads(make_config("unitree",bundle).read_text())
             self.assertNotIn("routes",config)
             self.assertNotIn("main",config)
