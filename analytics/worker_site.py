@@ -63,6 +63,16 @@ def normalized(data):
     return data.replace(b"\r\n",b"\n")
 
 
+# Cloudflare Web Analytics adds one external beacon immediately before </body>.
+# Do not ignore arbitrary HTML or any differences in other website assets.
+CF_ANALYTICS_BEACON = re.compile(
+    rb'<script type="module" src="https://static\.cloudflareinsights\.com/beacon\.min\.js/v[a-f0-9]+" '
+    rb'integrity="sha512-[A-Za-z0-9+/]{86}==" '
+    rb"data-cf-beacon='\{\"version\":\"[0-9.]+\",\"token\":\"[a-f0-9]{32}\",\"r\":[0-9]+,\"spa\":[0-9]+\}' "
+    rb'crossorigin="anonymous"></script>\n(?=</body>\n</html>\n?\Z)'
+)
+
+
 def verify_live(url, source, bundle, *, fetch=None):
     parsed=urlparse(url)
     require(parsed.scheme=="https" and parsed.hostname and not parsed.username and not parsed.password
@@ -83,6 +93,8 @@ def verify_live(url, source, bundle, *, fetch=None):
         path="" if name=="index.html" else name
         actual=normalized(fetch(path))
         expected={normalized((source/name).read_bytes()),normalized((bundle/name).read_bytes())}
+        if name == "index.html" and actual not in expected:
+            actual = CF_ANALYTICS_BEACON.sub(b"", actual, count=1)
         require(actual in expected,f"Existing Worker differs from checked-in planner: {name}. Stop and reconcile deployed version.")
     return len(PROBE_FILES)
 
