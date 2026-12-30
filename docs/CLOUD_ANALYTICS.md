@@ -2,9 +2,10 @@
 
 The operational pipeline can migrate to standard GitHub-hosted runners for
 this public repository and a dedicated private R2 Standard bucket. The
-existing Cloudflare site and Power BI project are unchanged. A separate
-static Pages project, `unitree-analytics`, is the proposed public dashboard.
-No code creates a bucket, creates a Pages project, changes billing,
+existing Cloudflare site and Power BI project are unchanged until explicit
+Worker version promotion. The public dashboard is staged at `/analytics/`
+inside the existing static UniTree Worker. No separate Pages project is needed.
+No code creates a bucket, creates a Worker, changes billing,
 sets repository variables, issues credentials, or enables production.
 
 ## What runs remotely
@@ -26,10 +27,10 @@ sets repository variables, issues credentials, or enables production.
    Restoring and comparing immutable payloads detects conflicts. The
    canonical capture commits first, then derived Parquet and metadata;
    an interrupted export can be repaired from the capture on replay.
-5. A generated public Pages dashboard exposes only date/term/subject
+5. A generated public dashboard exposes only date/term/subject
    aggregates for up to 180 recent captured dates with an 8 MiB payload
    limit. No raw API responses, instructor identifiers, times, keys,
-   course-level records or SQLite files are published to Pages.
+   course-level records or SQLite files are published as analytics assets.
 
 The cloud daily collector deliberately does **not** repeat the full
 12-quarter historical refresh. `historical_fill_as_of` records the
@@ -137,30 +138,68 @@ skip the fetch and immutable writes. Credentials must not appear in logs.
 Do not set the schedule variable until this succeeds. Use `seed` to
 repair missing Parquet objects after a failed write without calling UCSB.
 
-### D. Publish the separate public dashboard
+### D. Add analytics to the existing UniTree Worker
 
-Create/verify a **separate** direct-upload Pages project named
-`unitree-analytics` (production branch `main`) in the same account.
-This avoids overwriting your existing UniTree app. Add a Cloudflare
-API token with the required account Pages Edit permission as GitHub
-secret `UNITREE_PAGES_TOKEN`. Confirm project identity before setting
-`UNITREE_PAGES_APPROVED=true`. See the
-[Cloudflare Pages Direct Upload CI guide](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/).
+The prepared deployment uses one existing asset-only Cloudflare Worker:
+the original planner at `/` and analytics at `/analytics/`.
+The workflow copies the checked-in static site into a disposable folder,
+adds an Analytics link to its navigation, and copies in only the
+validated aggregate dashboard. No canonical R2 object is public. The
+existing website source remains unchanged; the generated bundle contains
+both applications.
 
-Dispatch **preview** to publish only the generated aggregate dashboard
-to branch `analytics-preview`; no live API or R2 writes occur in this
-mode. Review the actual public URL, filters and totals. Dispatch
-**production** only after approval. That deploys to the separate
-analytics project's main branch, not the existing planner. Link its URL
-from the main portfolio and UniTree after reviewing. The pipeline does
-not alter the current website or Power BI report definitions.
+**Before granting a Workers token**, confirm the existing Worker name,
+its public HTTPS root URL, and that it is an assets-only static website
+with no custom server-side code or required runtime bindings. If there
+are server-side bindings/functions, do not use this asset-only version
+configuration until its full existing configuration has been reviewed.
+Review the current deployment in Cloudflare and note the version ID for
+rollback.
+
+Then create an account-scoped Workers Scripts Edit API token for the
+correct account. Store it as GitHub Actions secret
+`UNITREE_WORKER_TOKEN`. Set repository variables:
+
+- `UNITREE_WORKER_NAME`: exact existing Worker name, not a new Worker
+- `UNITREE_SITE_URL`: existing site's HTTPS origin, no path
+- `UNITREE_WORKER_APPROVED=true`: explicit authorization only after verifying the Worker configuration
+
+The workflow compares existing live planner HTML, scripts, stylesheet
+and key JSON assets against the repository's version (normalizing
+Windows line endings). If anything differs, it stops before upload.
+It does not prove every deployed asset is identical; review the live
+site and the preview. If deploying updated planner code subsequently,
+review the deployment separately rather than bypassing the mismatch
+guard. The asset-only configuration specifies no routes, domain, main
+script or triggers. Do not run trigger deployment. Existing public
+routes are not intentionally changed. The configuration uses a fixed
+compatibility date, which matters only if a script is later added.
+
+Dispatch **preview** to restore R2, validate Spark and PostgreSQL,
+assemble the site and upload a non-production version using
+`wrangler versions upload`. No live API calls or R2 writes occur.
+Review the version URL in the workflow log or Cloudflare Deployments
+and test both planner navigation and `/analytics/` using the actual
+preview. If version URLs are disabled, enable them only if appropriate
+or inspect the uploaded version manually; do not promote untested code.
+
+Copy the exact preview Worker version UUID into the **approved_version**
+input and dispatch **production**. The workflow promotes that reviewed
+version to 100% traffic; it does not create a different version for
+production. The existing UniTree URL now hosts both views. Verify the
+planner and analytics, and use Cloudflare's version rollback if needed.
+
+[Workers static assets](https://developers.cloudflare.com/workers/static-assets/)
+and [Worker versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/)
+describe the underlying hosting and preview mechanism.
 
 ### E. Enable unattended runs
 
 Only after the manual cloud fetch and production dashboard are validated:
 - Set `UNITREE_CLOUD_SCHEDULE=true` for one run per day at 15:17 UTC.
 - Optionally set `UNITREE_AUTO_PUBLISH=true` to deploy the verified dashboard
-  after each scheduled collection; Pages approval must also remain true.
+  after each scheduled collection; Worker approval must also remain true.
+  This automatically uploads and promotes the combined static Worker.
 - To stop cloud ingestion, set both the schedule and live approval
   variables to false. To stop R2 calls, set R2 approval to false.
 - Do not install a repeating Windows task. If already installed, disable
@@ -173,7 +212,7 @@ captures for conflict and recovery tests, and an offline real December 17
 archive/build. They verify conditional-write intent, serialization /
 restore / replay, storage guard, unchanged previous date, and aggregate
 public output. The real R2 API, hosted runner, actual UCSB live fetch,
-and Pages deployment remain unverified until the manual stages above.
+and Worker version deployment remain unverified until the manual stages above.
 Spark and PostgreSQL were validated previously on Windows, and the
 workflow repeats the same checks. No always-on hosted PostgreSQL server
 or online Power BI service is provisioned; PostgreSQL runs inside the

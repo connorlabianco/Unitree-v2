@@ -13,6 +13,7 @@ from analytics.history import audit_date, history_summary, ingest_capture, read_
 from analytics.lake import export_archive
 from analytics.refresh import HERE, ROOT, build, require
 from analytics.public_dashboard import render
+from analytics.worker_site import stage_site
 
 
 def run(output, mode, *, spark=False, postgres_port=None):
@@ -58,7 +59,8 @@ def run(output, mode, *, spark=False, postgres_port=None):
     if mode in ("seed","collect"):
         print(json.dumps({"r2":publish(store,archive,output/"lake")},indent=2))
     render(archive,output/"public")
-    print("Public dashboard generated from verified aggregate observations only")
+    stage_site(ROOT/"site",output/"public",output/"worker_site")
+    print("Integrated UniTree static site staged; no production deployment")
 
 
 def main():
