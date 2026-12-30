@@ -38,11 +38,13 @@ def _headers() -> dict:
     return {"ucsb-api-key": key, "ucsb-api-version": "3.0", "accept": "application/json"}
 
 
-def fetch_quarter(quarter: str, depts: list[str] | None = None, folder: str | None = None) -> list[dict]:
+def fetch_quarter(quarter: str, depts: list[str] | None = None, folder: str | None = None, *, max_pages: int | None = None) -> list[dict]:
     """All classes of a quarter (optionally one department), paged. Verified against the API's `total`:
     paging must return exactly `total` distinct classes, otherwise we raise instead of silently dropping rows."""
     out, page, total = [], 1, 0
     while True:
+        if max_pages is not None and page > max_pages:
+            raise RuntimeError(f"{quarter}: configured page budget exhausted")
         params = dict(quarter=quarter, pageNumber=page, pageSize=PAGE_SIZE, includeClassSections="true")
         if depts:
             params["deptCode"] = depts[0]  # the API honours one department per call (comma lists are ignored)

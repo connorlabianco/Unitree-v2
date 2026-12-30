@@ -1,0 +1,91 @@
+name: UniTree cloud analytics
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "validate: offline; seed: R2 only; collect: live fetch; preview/production: publish dashboard"
+        type: choice
+        options: [validate, seed, collect, preview, production]
+        default: validate
+  schedule:
+    - cron: '17 15 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: unitree-cloud-analytics
+  cancel-in-progress: false
+jobs:
+  pipeline:
+    if: github.event_name != 'schedule' || vars.UNITREE_CLOUD_SCHEDULE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: analytics-ci
+          POSTGRES_DB: unitree_analytics
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d unitree_analytics"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      JOB_MODE: ${{ github.event_name == 'schedule' && 'collect' || inputs.mode }}
+      PGPASSWORD: analytics-ci
+    steps:
+      - name: Guard remote operations and public standard runner
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          test "$REPO_PRIVATE" = false
+          if [ "$JOB_MODE" != validate ]; then
+            test "$GITHUB_REF_NAME" = "$DEFAULT_BRANCH"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install open-source dependencies
+        run: python -m pip install "pyarrow==25.0.1" "pandas>=2.2,<3" "requests>=2.31" "tenacity>=8.2" "pyspark==4.0.5" "psycopg[binary]>=3.1" "boto3>=1.36,<2"
+      - run: python -m unittest discover -s tests -p test_cloud.py -v
+      - name: Offline cloud-runner smoke test (no secrets)
+        if: env.JOB_MODE == 'validate'
+        run: python -m analytics.cloud_job --mode validate --spark --postgres-port 5432
+      - name: Restore, collect and reconcile
+        if: env.JOB_MODE != 'validate'
+        env:
+          UNITREE_R2_APPROVED: ${{ vars.UNITREE_R2_APPROVED }}
+          UNITREE_LIVE_APPROVED: ${{ vars.UNITREE_LIVE_APPROVED }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: unitree-analytics
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          UCSB_API_KEY: ${{ secrets.UCSB_API_KEY }}
+        run: |
+          mode="$JOB_MODE"
+          if [ "$mode" = production ]; then mode=preview; fi
+          python -m analytics.cloud_job --mode "$mode" --spark --postgres-port 5432
+      - uses: actions/setup-node@v4
+        if: env.JOB_MODE == 'preview' || env.JOB_MODE == 'production' || (env.JOB_MODE == 'collect' && vars.UNITREE_AUTO_PUBLISH == 'true')
+        with:
+          node-version: '22'
+      - name: Publish only the dedicated analytics Pages project
+        if: env.JOB_MODE == 'preview' || env.JOB_MODE == 'production' || (env.JOB_MODE == 'collect' && vars.UNITREE_AUTO_PUBLISH == 'true')
+        env:
+          UNITREE_PAGES_APPROVED: ${{ vars.UNITREE_PAGES_APPROVED }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.UNITREE_PAGES_TOKEN }}
+        run: |
+          test "$UNITREE_PAGES_APPROVED" = true
+          test -n "$CLOUDFLARE_API_TOKEN"
+          branch=main
+          if [ "$JOB_MODE" = preview ]; then branch=analytics-preview; fi
+          npx --yes wrangler@4 pages deploy analytics/output/cloud/public --project-name unitree-analytics --branch "$branch"
