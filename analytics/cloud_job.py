@@ -8,7 +8,8 @@ from contextlib import closing
 from pathlib import Path
 
 from analytics.cloud_fetch import campus_day, fetch_published
-from analytics.cloud_store import R2, publish, restore
+from analytics.cloud_store import R2, HISTORICAL_KEY, key_date, publish, restore
+from analytics.historical_quarters import decode as decode_historical, public_summary
 from analytics.history import audit_date, history_summary, ingest_capture, read_capture, sqlite_open
 from analytics.lake import export_archive
 from analytics.refresh import HERE, ROOT, build, require
@@ -58,7 +59,18 @@ def run(output, mode, *, spark=False, postgres_port=None):
         print(json.dumps({"postgres":{"inserted":added,"unchanged":skipped}}))
     if mode in ("seed","collect"):
         print(json.dumps({"r2":publish(store,archive,output/"lake")},indent=2))
-    render(archive,output/"public")
+    historical = None
+    if store is not None:
+        keys = sorted(k for k in store.items if HISTORICAL_KEY.fullmatch(k))
+        if keys:
+            payload = decode_historical(store.get(keys[-1]))
+            require(payload["as_of"] == key_date(keys[-1]), "Historical object date/key mismatch")
+            with closing(sqlite_open(archive)) as con:
+                require(audit_date(con,payload["as_of"]).build_id == payload["build_id"],
+                        "Historical source does not match the archived daily capture")
+            historical = public_summary(payload)
+            print(json.dumps({"historical_as_of":historical["as_of"],"historical_quarters":len(historical["quarters"])}))
+    render(archive,output/"public",historical=historical)
     stage_site(ROOT/"site",output/"public",output/"worker_site")
     print("Integrated UniTree static site staged; no production deployment")
 

@@ -217,3 +217,74 @@ Spark and PostgreSQL were validated previously on Windows, and the
 workflow repeats the same checks. No always-on hosted PostgreSQL server
 or online Power BI service is provisioned; PostgreSQL runs inside the
 ephemeral job. The site and history remain available with the laptop off.
+
+## Historical quarter archive and dashboard
+
+The daily snapshot archive is separate from historical academic-quarter
+observations. Prior versions of the cloud dashboard published only the daily
+capture dates. For the first historical import, use the existing full-fetch
+cache on the laptop and its validated **live** warehouse build. Do not repeat
+the upstream fetch, update the planner, or delete the cache.
+
+The offline importer locates paginated cached responses using the original
+API cache keys: the 12 earlier quarters are in `data/raw/ucsb_api/`, and the
+then-current academic quarter is in `data/raw/ucsb_api/now/`. It refuses
+missing, duplicated, or inconsistent pages, records the documented small
+API-total shortfall, and independently reconstructs the existing historical
+fill summary. Every course's observed quarters, full quarters, and rounded
+median must exactly match the verified full-fetch warehouse. It retains
+course ID, academic quarter, non-cancelled primary lecture count, reported
+registrations and seats for all returned courses with primary lectures.
+This is a **derived historical archive**, not a byte-for-byte backup of
+the raw API JSON, and must not be described otherwise.
+
+The date on this historical archive is the validated full-fetch build's
+as-of date (older pages may have been cached earlier); it is not a claim
+that all past data was measured on that date. The dashboard's historical
+section displays eligible undergraduate course-quarters with at least 10
+reported seats and >=95% fill as full, separately from the live snapshot
+trend. It publishes only by-quarter/by-subject aggregates; no course IDs,
+raw sections, student/instructor identities or credentials are added to
+public analytics data. The historical view becomes visible after the private
+historical object is imported.
+
+On the laptop, after this code is merged and with no cloud writer running:
+
+```cmd
+python -m analytics.historical_quarters prepare
+```
+
+This is entirely offline, using the pointer at
+`analytics/output/builds_live/latest.json` by default. A different valid
+full-fetch build root can be specified with `--build-root`. The output
+is `analytics/output/historical_quarters.json.gz`, which stays gitignored.
+If validation fails, do not retry the upstream fetch or bypass validation.
+
+Before uploading, verify that your academic API authorization permits
+private derived archive retention and the chosen US hosting/data-residency
+arrangement, and check account-wide free-tier headroom. Do not upload raw
+API caches or student records. For historical storage only, run:
+
+```cmd
+set "UNITREE_R2_APPROVED=true"
+set "UNITREE_HISTORICAL_APPROVED=true"
+python -m analytics.historical_quarters publish
+set "UNITREE_HISTORICAL_APPROVED="
+set "UNITREE_R2_APPROVED="
+```
+
+The command privately prompts for the existing R2 credentials, verifies
+that the historical build matches the corresponding immutable daily R2
+capture, applies the shared 1 GB / 3,000 objects guard, writes one
+immutable gzip JSON object and reads it back. Re-running with the same
+payload verifies rather than overwrites it. Do not send secrets or raw
+cache files to GitHub. The historical data is automatically restored on
+subsequent cloud pipeline runs; no historical full refresh is scheduled.
+Keep the raw local cache until you decide on an authorized raw backup;
+this import does not replace it.
+
+Then run `preview` in GitHub Actions on main, review the log for
+`historical_as_of` and `historical_quarters`, and promote the new version
+with its UUID. Verify both dashboard sections and retain the prior
+deployed version for rollback. Manual live collection on a **new campus
+date** is still required before enabling unattended cloud collection.
