@@ -1,0 +1,45 @@
+// Welcome to DAX query view! Learn more about DAX queries at https://aka.ms/dax-queries.
+// Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
+DEFINE
+    MEASURE fact_capacity[Course Offerings] =
+        COUNTROWS(fact_capacity)
+
+    MEASURE fact_capacity[Enrollment Registrations] =
+        SUM(fact_capacity[enrolled_total])
+
+    MEASURE fact_capacity[Reported Seats] =
+        SUM(fact_capacity[reported_seats])
+
+    MEASURE fact_capacity[Weighted Seat Fill] =
+        DIVIDE(
+            SUM(fact_capacity[enrolled_with_capacity]),
+            [Reported Seats]
+        )
+
+    MEASURE fact_capacity[Full or Closed Offerings] =
+        SUM(fact_capacity[all_full_or_closed])
+
+    MEASURE fact_capacity[Reported Open Seats] =
+        SUM(fact_capacity[open_reported_seats])
+
+    MEASURE fact_fill_history[Courses With History] =
+        COUNTROWS(fact_fill_history)
+
+    MEASURE fact_fill_history[Usually Full Courses] =
+        SUM(fact_fill_history[usually_full])
+
+    MEASURE fact_fill_history[Historical Full Share] =
+        DIVIDE(
+            SUM(fact_fill_history[full_quarters]),
+            SUM(fact_fill_history[observed_quarters])
+        )
+
+EVALUATE
+    ROW(
+        "Offerings", [Course Offerings],
+        "Enrollment", [Enrollment Registrations],
+        "Seats", [Reported Seats],
+        "Fill", [Weighted Seat Fill],
+        "Blocked", [Full or Closed Offerings],
+        "Historical Courses", [Courses With History]
+    )

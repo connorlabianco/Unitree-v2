@@ -1,0 +1,49 @@
+table dim_term
+	lineageTag: a3fe88d5-a244-4612-a13d-1a512b5bdaef
+
+	column quarter_code
+		dataType: string
+		lineageTag: 1d674dbd-8a66-4e44-bea5-b90f7d6cda67
+		summarizeBy: none
+		sourceColumn: quarter_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: d00956a6-71d5-4a1c-ad84-0ba1a808f4b6
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 7953b119-0d7c-473e-8a07-a2c4a59677ec
+		summarizeBy: none
+		sourceColumn: quarter_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_label
+		dataType: string
+		lineageTag: ba4b6609-d13f-458b-a668-dd969fae1c65
+		summarizeBy: none
+		sourceColumn: quarter_label
+		sortByColumn: quarter_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_term = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:55432", "unitree_analytics"),
+				    unitree_analytics_dim_term = Source{[Schema="unitree_analytics",Item="dim_term"]}[Data]
+				in
+				    unitree_analytics_dim_term
+
+	annotation PBI_ResultType = Table
+

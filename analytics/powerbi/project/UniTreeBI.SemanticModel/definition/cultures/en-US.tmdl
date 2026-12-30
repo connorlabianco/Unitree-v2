@@ -1,0 +1,619 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "dim_course.level_band": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_course",
+			          "ConceptualProperty": "level_band"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Course level": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_course.subject_code": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_course",
+			          "ConceptualProperty": "subject_code"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Subject": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_course.course_id": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_course",
+			          "ConceptualProperty": "course_id"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Course": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_course.title": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_course",
+			          "ConceptualProperty": "title"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Title": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.zero_capacity_lectures": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Zero Capacity Lectures"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Zero-capacity lectures": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.capacity_top_subject_fill": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Capacity Top Subject Fill"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weighted seat fill": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.weighted_seat_fill": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Weighted Seat Fill"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weighted seat fill": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.enrollment_registrations": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Enrollment Registrations"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Registrations": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.course_offerings": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Course Offerings"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Course offerings": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.reported_open_seats": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Reported Open Seats"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Reported open seats": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.full_or_closed_offerings": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Full or Closed Offerings"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Full or closed": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.over_capacity_lectures": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Over Capacity Lectures"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Over-capacity lectures": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.reported_seats": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Reported Seats"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Reported seats": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.schedule_snapshot": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Schedule Snapshot"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Snapshot date": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.blocked_enrollment": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Blocked Enrollment"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Enrolled": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.blocked_reported_seats": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Blocked Reported Seats"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Seats": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.blocked_seat_fill": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Blocked Seat Fill"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Fill": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_capacity.blocked_downstream_references": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_capacity",
+			          "ConceptualProperty": "Blocked Downstream References"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Downstream refs": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_term.quarter_label": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_term",
+			          "ConceptualProperty": "quarter_label"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Published quarter": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_fill_history.usually_full_courses": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_fill_history",
+			          "ConceptualProperty": "Usually Full Courses"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Usually full courses": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_fill_history.history_top_subject_full_share": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_fill_history",
+			          "ConceptualProperty": "History Top Subject Full Share"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Historical full share": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_fill_history.historical_full_share": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_fill_history",
+			          "ConceptualProperty": "Historical Full Share"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Historical full share": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Full share": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_fill_history.history_snapshot": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_fill_history",
+			          "ConceptualProperty": "History Snapshot"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Snapshot date": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_fill_history.full_course_quarters": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_fill_history",
+			          "ConceptualProperty": "Full Course Quarters"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Full quarters": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_fill_history.observed_course_quarters": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_fill_history",
+			          "ConceptualProperty": "Observed Course Quarters"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Observed": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Observed course-quarters": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_fill_history.course_median_fill": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_fill_history",
+			          "ConceptualProperty": "Course Median Fill"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Median fill": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_fill_history.usually_full_flag": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_fill_history",
+			          "ConceptualProperty": "Usually Full Flag"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Usually full?": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_fill_history.courses_with_history": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_fill_history",
+			          "ConceptualProperty": "Courses With History"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Courses with history": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

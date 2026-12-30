@@ -1,0 +1,25 @@
+// With all slicers clear, run these queries in Power BI Desktop.
+EVALUATE
+ROW(
+    "Offerings", [Course Offerings],
+    "Registrations", [Enrollment Registrations],
+    "Reported seats", [Reported Seats],
+    "Weighted fill", [Weighted Seat Fill],
+    "Blocked", [Full or Closed Offerings],
+    "Open seats", [Reported Open Seats],
+    "Historical courses", [Courses With History],
+    "Observed quarters", [Observed Course Quarters],
+    "Full quarters", [Full Course Quarters],
+    "Usually full", [Usually Full Courses],
+    "Historical full share", [Historical Full Share]
+)
+EVALUATE
+TOPN(5,
+    FILTER(SUMMARIZECOLUMNS(dim_course[course_id],
+        "Blocked enrollment", [Blocked Enrollment],
+        "Blocked reported seats", [Blocked Reported Seats],
+        "Downstream refs", [Blocked Downstream References]),
+        NOT ISBLANK([Blocked enrollment])),
+    [Downstream refs], DESC, dim_course[course_id], ASC
+)
+ORDER BY [Downstream refs] DESC

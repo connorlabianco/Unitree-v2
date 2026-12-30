@@ -1,0 +1,76 @@
+{
+  "validation_type": "Static PBIR/TMDL structure and independent SQLite reference values; native Power BI runtime not executed",
+  "pages": {
+    "Capacity & bottlenecks": {
+      "cardVisual": 9,
+      "slicer": 3,
+      "textbox": 2,
+      "tableEx": 1,
+      "clusteredBarChart": 1
+    },
+    "Historical fill pressure": {
+      "slicer": 2,
+      "clusteredBarChart": 1,
+      "cardVisual": 5,
+      "textbox": 3,
+      "tableEx": 1
+    }
+  },
+  "total_visuals": 28,
+  "measures": 23,
+  "original_dax_preserved": 9,
+  "original_partitions_unchanged": 4,
+  "relationships_unchanged": 3,
+  "layout_nonoverlap": true,
+  "field_bindings_valid": true,
+  "no_machine_cache_or_demo_passwords": true,
+  "reference_capacity": {
+    "offerings": 2312,
+    "registrations": 89751,
+    "seats": 153577,
+    "weighted_fill": 0.5841890387232463,
+    "blocked": 700,
+    "open_seats": 60066,
+    "zero_capacity_lectures": 121,
+    "over_capacity_lectures": 101
+  },
+  "reference_history": {
+    "history_courses": 4315,
+    "observed_quarters": 15596,
+    "full_quarters": 3164,
+    "usually_full": 387,
+    "historical_full_share": 0.20287253141831238
+  },
+  "top_blocked_courses": [
+    [
+      "MATH 3B",
+      324,
+      324,
+      811
+    ],
+    [
+      "MATH 2B",
+      145,
+      145,
+      793
+    ],
+    [
+      "FAMST 46",
+      150,
+      150,
+      498
+    ],
+    [
+      "LING 3A",
+      72,
+      72,
+      327
+    ],
+    [
+      "LING 3B",
+      54,
+      54,
+      326
+    ]
+  ]
+}

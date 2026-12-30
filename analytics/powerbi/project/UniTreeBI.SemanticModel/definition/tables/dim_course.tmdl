@@ -1,0 +1,80 @@
+table dim_course
+	lineageTag: 4ec3d579-44d7-449b-ac37-50042b710a56
+
+	column course_id
+		dataType: string
+		lineageTag: ad971844-93c8-4c5f-bb91-bb3e7c22caff
+		summarizeBy: none
+		sourceColumn: course_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column subject_code
+		dataType: string
+		lineageTag: ce1fe423-6bd1-45ab-a300-828072a40711
+		summarizeBy: none
+		sourceColumn: subject_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column course_number
+		dataType: string
+		lineageTag: 4cf3d6df-3fa6-42ac-b2dc-30c37080432e
+		summarizeBy: none
+		sourceColumn: course_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column level_band
+		dataType: string
+		lineageTag: c68ff11e-8114-44c4-8e26-d4fef887cfea
+		summarizeBy: none
+		sourceColumn: level_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: e8058780-d34d-4a12-8e60-bba73c40aeb1
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column catalog_status
+		dataType: string
+		lineageTag: 28cf94c2-aaeb-4d71-a1f7-58fba9009975
+		summarizeBy: none
+		sourceColumn: catalog_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column direct_dependents
+		dataType: int64
+		formatString: 0
+		lineageTag: d8ca5b83-79a5-4804-b688-0baa2e3c7916
+		summarizeBy: none
+		sourceColumn: direct_dependents
+
+		annotation SummarizationSetBy = Automatic
+
+	column transitive_dependents
+		dataType: int64
+		formatString: 0
+		lineageTag: 5244446a-ebd1-49f5-ab4a-1966f8547b38
+		summarizeBy: none
+		sourceColumn: transitive_dependents
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_course = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:55432", "unitree_analytics"),
+				    unitree_analytics_dim_course = Source{[Schema="unitree_analytics",Item="dim_course"]}[Data]
+				in
+				    unitree_analytics_dim_course
+
+	annotation PBI_ResultType = Table
+
