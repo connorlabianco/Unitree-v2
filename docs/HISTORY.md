@@ -106,10 +106,7 @@ The existing report does not need modification to keep working.
   malicious changes to both data and metadata; preserve trusted backups.
 - Tests use synthetic multi-day examples only for logic validation; they never
   enter the real archive. CI tests phase-one parity and both loaders.
-- This is a local, manual capture workflow, not an always-on job. Before
-  scheduling collection, verify API terms and frequency limits, capture
-  freshness, job secrets and backup retention.
-- The next engineering milestone is partitioned columnar history and a measured
-  batch-processing benchmark (separate synthetic workload, then real
-  observations). Spark/Databricks and a real longitudinal BI page are not yet
-  implemented or claimed.
+- The optional [phase-three local collector](LAKE.md) orchestrates capture,
+  Parquet export and scheduling. Live collection is opt-in; verify your API
+  authorization and limits before enabling it. The real longitudinal BI page
+  still requires subsequent genuine observations.

@@ -1,0 +1,31 @@
+{
+  "cases": {
+    "all_dates": {
+      "arrow_median_ms": 83.82,
+      "parquet_fragments": 60,
+      "reconciled": true,
+      "result_groups": 1440,
+      "sqlite_median_ms": 112.119
+    },
+    "one_date": {
+      "arrow_median_ms": 3.305,
+      "parquet_fragments": 1,
+      "reconciled": true,
+      "result_groups": 24,
+      "sqlite_median_ms": 1.549
+    }
+  },
+  "courses_per_day": 2312,
+  "dataset": "SYNTHETIC_ONLY",
+  "days": 60,
+  "parquet_bytes": 1148509,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "pyarrow": "25.0.1",
+  "python": "3.12.16",
+  "rows": 138720,
+  "sqlite": "3.55.0",
+  "sqlite_bytes": 7438336,
+  "storage_note": "SQLite contains only query columns; Parquet contains all fact columns. Sizes are not an equivalent compression comparison.",
+  "timed_runs": 5,
+  "warmup_runs": 1
+}

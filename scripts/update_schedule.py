@@ -84,7 +84,10 @@ def persistence(rates: dict, test: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cached", action="store_true", help="do not contact the API")
-    cached = ap.parse_args().cached
+    ap.add_argument("--schedule-output", type=Path, default=ROOT / "site/data/schedule.json")
+    ap.add_argument("--report-output", type=Path, default=C.REPORTS / "schedule.json")
+    args = ap.parse_args()
+    cached = args.cached
     today = dt.date.today()
     now = quarter_index(f"{today.year}{(today.month - 1) // 3 + 1}")
     if cached:
@@ -121,7 +124,7 @@ def main() -> None:
                 classes_now[cid] = facts(cl)
                 rows.setdefault(cid, []).extend([x["times"], x["who"], x["enrolled"], x["seats"], int(x["closed"])] for x in ls)
     out = dict(as_of=as_of, fill=courses, published=published, classes=classes_now)
-    (ROOT / "site" / "data" / "schedule.json").write_text(json.dumps(out, separators=(",", ":")))
+
     last = max(q for q in past if q[4] != "3")
     under = {q: {c: ls for c, ls in r.items() if undergraduate(c)} for q, r in published.items()}
     full_now = {q: sum(all(x[3] and x[2] >= x[3] or x[4] for x in ls) for ls in r.values()) for q, r in under.items()}
@@ -130,7 +133,11 @@ def main() -> None:
                   share_of_enrollment_in_full_classes={q: b / a for q, (a, b) in seats.items()}, full_on_download_day=full_now, courses_with_fill_history=len(courses),
                   usually_fill=sum(a / b >= 2 / 3 and b >= 2 for a, b, _ in courses.values()), tested_on=last, filled_later_by_history=persistence(rates, last),
                   definition=dict(full_share_of_seats=FULL, min_seats=SMALL, usually="full in at least two thirds of at least two past quarters"))
-    (C.REPORTS / "schedule.json").write_text(json.dumps(report, indent=1))
+    # Construct both complete objects before changing either output.
+    for path, payload in ((args.schedule_output, out), (args.report_output, report)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, separators=(",", ":") if path == args.schedule_output else None,
+                                   indent=None if path == args.schedule_output else 1))
     print(json.dumps(report, indent=1))
 
 

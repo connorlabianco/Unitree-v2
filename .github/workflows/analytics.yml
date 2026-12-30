@@ -2,9 +2,9 @@ name: analytics
 on:
   push:
     branches: [main]
-    paths: ['analytics/**', 'site/data/**', 'reports/schedule.json', 'unitree/ids.py', 'tests/test_analytics.py', 'tests/test_history.py', 'tests/analytics_dashboard.mjs', '.github/workflows/analytics.yml']
+    paths: ['analytics/**', 'site/data/**', 'reports/schedule.json', 'unitree/ids.py', 'tests/test_analytics.py', 'tests/test_history.py', 'tests/test_lake.py', 'scripts/update_schedule.py', 'tests/analytics_dashboard.mjs', '.github/workflows/analytics.yml']
   pull_request:
-    paths: ['analytics/**', 'site/data/**', 'reports/schedule.json', 'unitree/ids.py', 'tests/test_analytics.py', 'tests/test_history.py', 'tests/analytics_dashboard.mjs', '.github/workflows/analytics.yml']
+    paths: ['analytics/**', 'site/data/**', 'reports/schedule.json', 'unitree/ids.py', 'tests/test_analytics.py', 'tests/test_history.py', 'tests/test_lake.py', 'scripts/update_schedule.py', 'tests/analytics_dashboard.mjs', '.github/workflows/analytics.yml']
   workflow_dispatch:
 jobs:
   validate:
@@ -32,6 +32,10 @@ jobs:
       - run: python -m analytics.history
       - run: python -m analytics.history --audit
       - run: python -m analytics.history # idempotent append
+      - run: pip install "pyarrow==25.0.1"
+      - run: python -m unittest discover -s tests -p test_lake.py -v
+      - run: python -m analytics.collect
+      - run: python -m analytics.collect # idempotent local orchestration
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: node tests/analytics_dashboard.mjs "analytics/output/builds/$(python -c 'import json; print(json.load(open("analytics/output/latest.json"))["build_id"])')/dashboard.html"
