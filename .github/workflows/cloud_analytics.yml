@@ -61,6 +61,8 @@ jobs:
         run: python -m pip install "pyarrow==25.0.1" "pandas>=2.2,<3" "requests>=2.31" "tenacity>=8.2" "pyspark==4.0.5" "psycopg[binary]>=3.1" "boto3>=1.36,<2"
       - run: python -m unittest discover -s tests -p test_cloud.py -v
       - run: python -m unittest discover -s tests -p test_worker_site.py -v
+      - run: python -m unittest discover -s tests -p test_historical_quarters.py -v
+      - run: node tests/test_public_history.mjs
       - name: Offline cloud-runner smoke test (no secrets)
         if: env.JOB_MODE == 'validate'
         run: python -m analytics.cloud_job --mode validate --spark --postgres-port 5432

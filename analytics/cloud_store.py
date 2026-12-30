@@ -29,12 +29,13 @@ MAX_BYTES = 1_000_000_000
 MAX_OBJECTS = 3000
 MAX_ITEM = 4 * 1024 * 1024
 MAX_UNCOMPRESSED = 32 * 1024 * 1024
+HISTORICAL_KEY = re.compile(r"unitree/v1/historical/(\d{4}-\d{2}-\d{2})\.json\.gz")
 CAPTURE_KEY = re.compile(r"unitree/v1/captures/(\d{4}-\d{2}-\d{2})\.json\.gz")
 LAKE_KEY = re.compile(r"unitree/v1/lake/snapshot_date=(\d{4}-\d{2}-\d{2})/(capacity\.parquet|capture\.json)")
 
 
 def key_date(key):
-    match = CAPTURE_KEY.fullmatch(key) or LAKE_KEY.fullmatch(key)
+    match = CAPTURE_KEY.fullmatch(key) or LAKE_KEY.fullmatch(key) or HISTORICAL_KEY.fullmatch(key)
     require(match is not None, "Unexpected object in dedicated UniTree bucket")
     date = match.group(1)
     require(dt.date.fromisoformat(date).isoformat() == date, "Invalid object date")

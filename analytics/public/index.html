@@ -11,6 +11,14 @@
 <div class="grid"><section class="panel"><h2>Weighted seat fill by subject</h2><p class="muted">12 subjects with the most reported seats</p><div id="bars" class="barlist"></div></section>
 <section class="panel"><h2>Observed fill over time</h2><canvas id="trend" role="img" aria-label="Weighted fill rate over recorded dates"></canvas><p id="trend-label" class="muted"></p></section>
 <section class="panel wide"><h2>Subject / quarter breakdown</h2><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Quarter</th><th>Offerings</th><th>Registrations</th><th>Seats</th><th>Fill</th><th>Full / closed</th></tr></thead><tbody id="detail"></tbody></table></div></section></div>
+<section id="historical" class="panel" style="margin-top:24px" hidden>
+<header><div><h2>Historical fill pressure</h2><p>Undergraduate primary lecture capacity by academic quarter, independent of daily snapshots.</p></div><div class="date">Historical source<br><strong id="hist-date"></strong></div></header>
+<div class="controls"><label>Academic quarter<select id="hist-quarter"></select></label><label>Subject<select id="hist-subject"></select></label></div>
+<div class="metrics" id="hist-metrics" aria-live="polite"></div>
+<div class="grid"><section class="panel"><h2>Full share by academic quarter</h2><div id="hist-bars" class="barlist"></div></section>
+<section class="panel"><h2>Historical subject breakdown</h2><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Observed</th><th>Full</th><th>Full share</th></tr></thead><tbody id="hist-detail"></tbody></table></div></section></div>
+<p class="muted">A course-quarter is full when registrations are at least 95% of reported seats; fewer than 10 seats are excluded. Usually full means full in at least two thirds of at least two eligible quarters. Historical registrations are not distinct students. These represent academic quarters, not daily snapshots.</p>
+</section>
 <footer>Observed published schedule snapshots, not official UCSB enrollment analytics. Registrations are not distinct students. Weighted fill excludes enrollments in zero-capacity lectures. Missing observations are not imputed. Open seats do not guarantee eligibility. Only aggregate data from up to 180 recent captured dates is published.</footer>
 </main><script>
 const $=id=>document.getElementById(id),num=v=>v.toLocaleString("en-US"),pct=v=>v===null?"—":(100*v).toFixed(1)+"%",field=["offerings","enrolled","seats","comparable","blocked","open_seats"];
@@ -33,5 +41,19 @@ function update(){const day=$("date").value,rows=data.observations.filter(match)
  if(!top.length)bars.append(el("p","No observations for these filters.","empty"));
  top.forEach(s=>{const row=el("div",null,"barrow"),track=el("div",null,"bartrack"),fill=el("div",null,"barfill");fill.style.width=Math.min(100,100*(s.fill||0))+"%";track.append(fill);row.append(el("span",s.name),track,el("span",pct(s.fill),"right"));bars.append(row)});
  const tbody=$("detail");tbody.replaceChildren();current.sort((a,b)=>b.seats-a.seats).forEach(r=>{const tr=el("tr",null);[r.subject_code,r.quarter_code,num(r.offerings),num(r.enrolled),num(r.seats),pct(r.seats?r.comparable/r.seats:null),num(r.blocked)].forEach(v=>tr.append(el("td",v)));tbody.append(tr)});drawTrend(rows);}
-fetch("data.json").then(r=>{if(!r.ok)throw Error("Data unavailable");return r.json()}).then(d=>{data=d;$("latest").textContent=d.dates.at(-1);option($("date"),[...d.dates].reverse(),false);option($("term"),[...new Set(d.observations.map(r=>r.quarter_code))].sort(),true);option($("subject"),[...new Set(d.observations.map(r=>r.subject_code))].sort(),true);["date","term","subject"].forEach(id=>$(id).addEventListener("change",update));window.addEventListener("resize",update);update()}).catch(()=>{$("latest").textContent="Data unavailable";$("metrics").textContent="The verified data export is unavailable. Please try again later."});
+const qname=q=>({1:"Winter",2:"Spring",3:"Summer",4:"Fall"}[q[4]]+" "+q.slice(0,4));
+function histTotals(rs){return rs.reduce((t,r)=>({observed:t.observed+r.observed,full:t.full+r.full,enrolled:t.enrolled+r.enrolled,seats:t.seats+r.seats}),{observed:0,full:0,enrolled:0,seats:0})}
+function histShare(x){return x.observed?x.full/x.observed:null}
+function updateHistorical(){
+ const h=data.historical,q=$("hist-quarter").value,s=$("hist-subject").value;
+ const subjectRows=h.observations.filter(r=>!s||r.subject===s), current=subjectRows.filter(r=>!q||r.quarter===q), t=histTotals(current), courseRows=h.subjects.filter(r=>!s||r.subject===s);
+ const metricRows=[["Eligible course-quarters",num(t.observed)],["Full observations",num(t.full)],["Historical full share",pct(histShare(t)),"accent"]];
+ if(!q){metricRows.push(["Courses with history",num(courseRows.reduce((a,r)=>a+r.courses,0))],["Usually full courses",num(courseRows.reduce((a,r)=>a+r.usually_full,0)),"warn"])}
+ else metricRows.push(["Reported seats",num(t.seats)],["Registrations",num(t.enrolled)]);
+ $("hist-metrics").replaceChildren();metricRows.forEach(([name,value,cls])=>{const b=el("div",null,"metric "+(cls||""));b.append(el("span",name),el("strong",current.length?value:"—"));$("hist-metrics").append(b)});
+ const bars=$("hist-bars");bars.replaceChildren();h.quarters.forEach(quarter=>{const z=histTotals(subjectRows.filter(r=>r.quarter===quarter)),r=el("div",null,"barrow");r.style.gridTemplateColumns="95px minmax(0,1fr) 64px";const track=el("div",null,"bartrack"),fill=el("div",null,"barfill");fill.style.width=100*(histShare(z)||0)+"%";track.append(fill);r.append(el("span",qname(quarter)),track,el("span",pct(histShare(z)),"right"));bars.append(r)});
+ const groups=new Map();current.forEach(r=>{if(!groups.has(r.subject))groups.set(r.subject,[]);groups.get(r.subject).push(r)});const tbody=$("hist-detail");tbody.replaceChildren();[...groups].map(([subject,rs])=>({subject,...histTotals(rs)})).sort((a,b)=>b.observed-a.observed).forEach(r=>{const tr=el("tr",null);[r.subject,num(r.observed),num(r.full),pct(histShare(r))].forEach(v=>tr.append(el("td",v)));tbody.append(tr)});
+}
+function initHistorical(){const h=data.historical;if(!h)return;$("historical").hidden=false;$("hist-date").textContent=h.as_of;option($("hist-quarter"),h.quarters,true);[...$("hist-quarter").options].forEach(o=>{if(o.value)o.textContent=qname(o.value)});option($("hist-subject"),h.subjects.map(r=>r.subject),true);["hist-quarter","hist-subject"].forEach(id=>$(id).addEventListener("change",updateHistorical));updateHistorical()}
+fetch("data.json").then(r=>{if(!r.ok)throw Error("Data unavailable");return r.json()}).then(d=>{data=d;$("latest").textContent=d.dates.at(-1);option($("date"),[...d.dates].reverse(),false);option($("term"),[...new Set(d.observations.map(r=>r.quarter_code))].sort(),true);option($("subject"),[...new Set(d.observations.map(r=>r.subject_code))].sort(),true);["date","term","subject"].forEach(id=>$(id).addEventListener("change",update));window.addEventListener("resize",update);update();initHistorical()}).catch(()=>{$("latest").textContent="Data unavailable";$("metrics").textContent="The verified data export is unavailable. Please try again later."});
 </script></body></html>

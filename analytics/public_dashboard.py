@@ -15,7 +15,7 @@ from analytics.history import DEFAULT_DB, audit_date
 from analytics.refresh import HERE, require
 
 
-def render(archive, output):
+def render(archive, output, *, historical=None):
     require(archive.is_file(),"Archive missing")
     with closing(sqlite3.connect(archive.resolve().as_uri()+"?mode=ro",uri=True)) as con:
         con.row_factory=sqlite3.Row
@@ -33,7 +33,7 @@ def render(archive, output):
             FROM v_daily_subject_capacity WHERE snapshot_date >= ? GROUP BY snapshot_date,quarter_code,subject_code
             ORDER BY snapshot_date,quarter_code,subject_code""",(dates[0],))]
     output.mkdir(parents=True,exist_ok=True)
-    payload=json.dumps(dict(schema_version=1,dates=dates,observations=rows),separators=(",",":"),allow_nan=False).encode()
+    payload=json.dumps(dict(schema_version=1,dates=dates,observations=rows,historical=historical),separators=(",",":"),allow_nan=False).encode()
     require(len(payload)<=8*1024*1024,"Public dashboard data exceeds 8 MiB limit")
     (output/"data.json").write_bytes(payload)
     shutil.copy2(HERE/"public"/"index.html",output/"index.html")
